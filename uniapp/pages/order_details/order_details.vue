@@ -299,6 +299,14 @@ likeshop.cn.team // +-----------------------------------------------------------
                             立即付款
                         </button>
                     </view>
+                    <navigator
+                        v-if="orderDetail.order_status == 3"
+                        hover-class="none"
+                        :url="'/bundle/pages/invoice_apply/invoice_apply?order_id=' + orderDetail.id"
+                        class="ml20"
+                    >
+                        <button size="sm" class="plain br60" hover-class="none">申请发票</button>
+                    </navigator>
                 </view>
             </view>
         </view>

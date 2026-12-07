@@ -1,0 +1,150 @@
+{layout name="layout1" /}
+<style>
+    .layui-form-label{
+        width: 160px;
+    }
+</style>
+<div class="layui-col-md12">
+    <div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+        <div class="layui-collapse like-layui-collapse" lay-accordion="" style="border:1px dashed #c4c4c4">
+            <div class="layui-colla-item">
+                <h2 class="layui-colla-title like-layui-colla-title" style="background-color: #fff">操作提示</h2>
+                <div class="layui-colla-content layui-show">
+                    <p>*配置 SMTP 邮箱服务后，后台开具发票时会自动把发票文件以附件形式发送到用户申请时填写的接收邮箱。</p>
+                    <p>*推荐使用 465/SSL 或 587/TLS 端口（部分云主机屏蔽 25 端口）。</p>
+                    <p>*发送失败不会影响开具成功，可在发票列表/详情页手动「补发」。</p>
+                </div>
+            </div>
+        </div>
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-form" lay-filter="">
+                <div class="layui-form-item">
+                    <fieldset class="layui-elem-field layui-field-title">
+                        <legend>SMTP 邮箱配置</legend>
+                    </fieldset>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">邮件发送开关：</label>
+                    <div class="layui-input-block">
+                        <input type="checkbox" name="smtp_open" value="1" lay-skin="switch" lay-text="开启|关闭" {if condition="$config.smtp_open eq 1"}checked{/if}>
+                    </div>
+                    <div class="layui-form-mid layui-word-aux" style="white-space: nowrap;">关闭后开具发票不发送邮件，开关默认关闭</div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">SMTP 服务器：</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="smtp_host" lay-verType="tips" autocomplete="off" value="{$config.smtp_host}" placeholder="例如 smtp.qq.com" class="layui-input">
+                    </div>
+                    <div class="layui-form-mid layui-word-aux" style="white-space: nowrap;">邮件服务器地址</div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">端口：</label>
+                    <div class="layui-input-inline" style="width: 160px;">
+                        <input type="text" name="smtp_port" lay-verType="tips" autocomplete="off" value="{$config.smtp_port}" placeholder="465" class="layui-input">
+                    </div>
+                    <div class="layui-form-mid layui-word-aux" style="white-space: nowrap;">SSL 用 465，TLS 用 587</div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">加密方式：</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="smtp_encryption" value="ssl" title="SSL" {if condition="$config.smtp_encryption eq 'ssl'"}checked{/if}>
+                        <input type="radio" name="smtp_encryption" value="tls" title="TLS" {if condition="$config.smtp_encryption eq 'tls'"}checked{/if}>
+                        <input type="radio" name="smtp_encryption" value="none" title="无" {if condition="$config.smtp_encryption eq 'none'"}checked{/if}>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">邮箱账号：</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="smtp_user" lay-verType="tips" autocomplete="off" value="{$config.smtp_user}" placeholder="发信邮箱账号" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">邮箱密码/授权码：</label>
+                    <div class="layui-input-inline">
+                        <input type="password" name="smtp_pass" lay-verType="tips" autocomplete="off" value="{$config.smtp_pass}" placeholder="邮箱密码或授权码" class="layui-input">
+                    </div>
+                    <div class="layui-form-mid layui-word-aux" style="white-space: nowrap;">QQ/163 等邮箱请填写授权码</div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">发件人地址：</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="smtp_from" lay-verType="tips" autocomplete="off" value="{$config.smtp_from}" placeholder="留空则用邮箱账号" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">发件人名称：</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="smtp_from_name" lay-verType="tips" autocomplete="off" value="{$config.smtp_from_name}" placeholder="例如：xx商城" class="layui-input">
+                    </div>
+                    <div class="layui-form-mid layui-word-aux" style="white-space: nowrap;">收件人看到的发件人名称，也是邮件落款</div>
+                </div>
+
+                <div class="layui-form-item">
+                    <fieldset class="layui-elem-field layui-field-title">
+                        <legend>测试发送</legend>
+                    </fieldset>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" style="white-space: nowrap;">测试邮箱：</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="test-email" lay-verType="tips" autocomplete="off" placeholder="填写一个能收信的邮箱" class="layui-input">
+                    </div>
+                    <div class="layui-input-inline">
+                        <button type="button" class="layui-btn layui-btn-normal" id="test-send">发送测试邮件</button>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <button class="layui-btn {$view_theme_color}" lay-submit lay-filter="mail-save">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+<script>
+    layui.config({
+        version: "{$front_version}",
+        base: '/static/plug/layui-admin/dist/layuiadmin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'layer', 'like'], function () {
+        var $ = layui.$,
+            form = layui.form,
+            layer = layui.layer,
+            like = layui.like;
+
+        form.on('submit(mail-save)', function (data) {
+            like.ajax({
+                url: '{:url("mail_setting/save")}',
+                data: data.field,
+                type: 'post',
+                success: function (res) {
+                    layer.msg(res.msg, {icon: 1, time: 1500}, function () {
+                        location.reload();
+                    });
+                }
+            });
+            return false;
+        });
+
+        $('#test-send').on('click', function () {
+            var email = $.trim($('#test-email').val());
+            if (!email) {
+                layer.msg('请填写测试邮箱', {icon: 2});
+                return;
+            }
+            like.ajax({
+                url: '{:url("mail_setting/test")}',
+                data: {email: email},
+                type: 'post',
+                success: function (res) {
+                    layer.msg(res.msg, {icon: 1, time: 2000});
+                }
+            });
+        });
+    });
+</script>

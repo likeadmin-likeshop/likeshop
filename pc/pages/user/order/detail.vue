@@ -207,6 +207,13 @@
             删除订单
           </div>
           <nuxt-link
+            :to="`/user/invoice/apply?order_id=${orderDetail.id}`"
+            class="btn plain row-center lighter ml8"
+            v-if="orderDetail.order_status == 3"
+          >
+            申请发票
+          </nuxt-link>
+          <nuxt-link
             :to="`/payment?id=${orderDetail.id}`"
             class="btn bg-primary row-center white ml8"
             v-if="orderDetail.pay_btn"

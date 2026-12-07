@@ -1,0 +1,277 @@
+{layout name="layout1" /}
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">订单发票</div>
+        <div class="layui-card-body">
+            <div class="layui-form" style="padding-bottom: 12px;">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">状态</label>
+                        <div class="layui-input-inline" style="width: 130px;">
+                            <select name="status" id="status">
+                                <option value="">全部</option>
+                                {foreach $status as $value => $label}
+                                <option value="{$value}">{$label}</option>
+                                {/foreach}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">订单号</label>
+                        <div class="layui-input-inline"><input type="text" id="order_sn" name="order_sn" placeholder="请输入订单号" class="layui-input"></div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">用户ID</label>
+                        <div class="layui-input-inline" style="width: 110px;"><input type="number" id="user_id" name="user_id" placeholder="用户ID" class="layui-input"></div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">关键字</label>
+                        <div class="layui-input-inline"><input type="text" id="keyword" name="keyword" placeholder="抬头/票号/昵称" class="layui-input"></div>
+                    </div>
+                    <div class="layui-inline">
+                        <button class="layui-btn layui-btn-sm {$view_theme_color}" lay-submit lay-filter="invoice-search">查询</button>
+                        <button class="layui-btn layui-btn-sm layui-btn-primary" lay-submit lay-filter="invoice-reset">重置</button>
+                        <button class="layui-btn layui-btn-sm layui-btn-primary" lay-submit lay-filter="invoice-export">导出</button>
+                    </div>
+                </div>
+            </div>
+            <table id="invoice-lists" lay-filter="invoice-lists"></table>
+            <script type="text/html" id="invoice-operation">
+                <a class="layui-btn layui-btn-primary layui-btn-sm" lay-event="detail">详情</a>
+                {{# if(d.status == 1){ }}
+                <a class="layui-btn layui-btn-normal layui-btn-sm" lay-event="audit">审核</a>
+                {{# } }}
+                {{# if(d.status == 2){ }}
+                <a class="layui-btn layui-btn-normal layui-btn-sm" lay-event="mark">标记开具</a>
+                {{# } }}
+                {{# if(d.status == 4){ }}
+                <a class="layui-btn layui-btn-warm layui-btn-sm" lay-event="resend">补发</a>
+                {{# } }}
+            </script>
+        </div>
+    </div>
+</div>
+
+<script>
+layui.config({
+    version: "{$front_version}",
+    base: '/static/plug/layui-admin/dist/layuiadmin/'
+}).extend({
+    index: 'lib/index'
+}).use(['index', 'table', 'form', 'upload', 'like'], function () {
+    var $ = layui.$,
+        table = layui.table,
+        form = layui.form,
+        upload = layui.upload,
+        like = layui.like;
+
+    function searchWhere() {
+        return {
+            status: $('#status').val(),
+            order_sn: $.trim($('#order_sn').val()),
+            user_id: $.trim($('#user_id').val()),
+            keyword: $.trim($('#keyword').val())
+        };
+    }
+
+    table.render({
+        elem: '#invoice-lists',
+        url: '{:url("order_invoice/lists")}',
+        where: searchWhere(),
+        cols: [[
+            {field: 'order_sn', title: '订单编号', minWidth: 155},
+            {field: 'user_sn', title: '会员编号', minWidth: 110},
+            {field: 'nickname', title: '会员昵称', minWidth: 110},
+            {field: 'mobile', title: '手机号码', minWidth: 115},
+            {field: 'title', title: '发票抬头', minWidth: 150},
+            {field: 'invoice_type_text', title: '发票类型', width: 105},
+            {field: 'invoice_amount', title: '开票金额', width: 100},
+            {field: 'status_text', title: '状态', width: 90},
+            {field: 'invoice_no', title: '发票号码', minWidth: 130},
+            {field: 'mail_status_text', title: '邮件状态', width: 100},
+            {field: 'create_time', title: '申请时间', width: 165},
+            {fixed: 'right', title: '操作', toolbar: '#invoice-operation', width: 235}
+        ]],
+        page: true,
+        limit: 15,
+        text: {none: '暂无数据'},
+        parseData: function (res) {
+            return {code: res.code, msg: res.msg, count: res.data.count, data: res.data.lists};
+        }
+    });
+
+    function detailHtml(data) {
+        return '<table class="layui-table">' +
+            '<tr><th style="width:110px">订单编号</th><td>' + (data.order_sn || '-') + '</td></tr>' +
+            '<tr><th>发票类型</th><td>' + (data.invoice_type_text || '-') + '</td></tr>' +
+            '<tr><th>抬头类型</th><td>' + (data.title_type_text || '-') + '</td></tr>' +
+            '<tr><th>发票抬头</th><td>' + (data.title || '-') + '</td></tr>' +
+            '<tr><th>税号</th><td>' + (data.tax_no || '-') + '</td></tr>' +
+            '<tr><th>接收邮箱</th><td>' + (data.email || '-') + '</td></tr>' +
+            '<tr><th>开票金额</th><td>¥' + (data.invoice_amount || '0.00') + '</td></tr>' +
+            '<tr><th>状态</th><td>' + (data.status_text || '-') + '</td></tr>' +
+            '<tr><th>审核备注</th><td>' + (data.audit_remark || '-') + '</td></tr>' +
+            '<tr><th>发票号码</th><td>' + (data.invoice_no || '-') + '</td></tr>' +
+            '<tr><th>发票文件</th><td>' + (data.invoice_file ? '<a href="' + data.invoice_file + '" target="_blank">查看发票文件</a>' : '-') + '</td></tr>' +
+            '<tr><th>申请/审核/开具</th><td>' + (data.create_time || '-') + ' / ' + (data.audit_time || '-') + ' / ' + (data.issue_time || '-') + '</td></tr>' +
+            '<tr><th>邮件状态</th><td>' + (data.mail_status_text || '未发送') + (data.mail_time ? '（发送时间：' + data.mail_time + '）' : '') + (data.mail_error ? '<br><span style="color:#e6a23c">失败原因：' + data.mail_error + '</span>' : '') + '</td></tr>' +
+            '</table>';
+    }
+
+    function loadDetail(id, callback) {
+        like.ajax({
+            url: '{:url("order_invoice/detail")}',
+            type: 'get',
+            data: {id: id},
+            success: function (res) {
+                if (res.code == 1) callback(res.data);
+            }
+        });
+    }
+
+    function postAction(url, data, successMsg, done) {
+        like.ajax({
+            url: url,
+            type: 'post',
+            data: data,
+            success: function (res) {
+                if (res.code == 1) {
+                    layer.msg(successMsg || res.msg, {icon: 1});
+                    table.reload('invoice-lists', {where: searchWhere()});
+                    if (typeof done === 'function') done(res);
+                } else if (res.show != 1) {
+                    layer.msg(res.msg || '操作失败', {icon: 2});
+                }
+            }
+        });
+    }
+
+    form.on('submit(invoice-search)', function () {
+        table.reload('invoice-lists', {where: searchWhere(), page: {curr: 1}});
+        return false;
+    });
+
+    form.on('submit(invoice-reset)', function () {
+        $('#status').val('');
+        $('#order_sn').val('');
+        $('#user_id').val('');
+        $('#keyword').val('');
+        form.render('select');
+        table.reload('invoice-lists', {where: searchWhere(), page: {curr: 1}});
+        return false;
+    });
+
+    table.on('tool(invoice-lists)', function (obj) {
+        var data = obj.data;
+        if (obj.event === 'detail') {
+            loadDetail(data.id, function (detail) {
+                layer.open({type: 1, title: '发票详情', area: ['680px', '80%'], content: detailHtml(detail)});
+            });
+        } else if (obj.event === 'audit') {
+            layer.open({
+                type: 1,
+                title: '审核发票申请',
+                area: ['520px', '420px'],
+                content: '<div style="padding:20px"><form class="layui-form" id="audit-form" lay-filter="audit-form">' +
+                    '<div class="layui-form-item"><label class="layui-form-label">审核结果</label><div class="layui-input-block">' +
+                    '<input type="radio" name="status" value="2" title="通过" checked><input type="radio" name="status" value="3" title="驳回"></div></div>' +
+                    '<div class="layui-form-item layui-form-text"><label class="layui-form-label">审核备注</label><div class="layui-input-block">' +
+                    '<textarea name="audit_remark" placeholder="驳回时必填" class="layui-textarea"></textarea></div></div></form></div>',
+                success: function () {
+                    form.render(null, 'audit-form');
+                },
+                btn: ['提交', '取消'],
+                yes: function (index) {
+                    var status = $('#audit-form input[name=status]:checked').val();
+                    var remark = $.trim($('#audit-form textarea[name=audit_remark]').val());
+                    if (status == '3' && !remark) {
+                        layer.msg('驳回必须填写审核备注', {icon: 2});
+                        return;
+                    }
+                    postAction('{:url("order_invoice/audit")}', {id: data.id, status: status, audit_remark: remark}, '审核成功', function () {
+                        layer.close(index);
+                    });
+                }
+            });
+        } else if (obj.event === 'mark') {
+            var markHtml = '<div style="padding:20px"><form class="layui-form">' +
+                '<div class="layui-form-item"><label class="layui-form-label">发票号码</label><div class="layui-input-block"><input type="text" id="invoice-no" class="layui-input" maxlength="60" placeholder="请输入发票号码"></div></div>' +
+                '<div class="layui-form-item"><label class="layui-form-label">发票文件</label><div class="layui-input-block">' +
+                '<button type="button" class="layui-btn layui-btn-sm" id="invoice-upload">上传发票</button>' +
+                '<input type="hidden" id="invoice-file"><span id="invoice-file-name" style="margin-left:10px;color:#666"></span>' +
+                '<div class="layui-form-mid layui-word-aux">支持 PDF、OFD、JPG、JPEG、PNG</div></div></div></form></div>';
+            layer.open({
+                type: 1,
+                title: '标记开具',
+                area: ['580px', '380px'],
+                content: markHtml,
+                btn: ['提交', '取消'],
+                success: function () {
+                    upload.render({
+                        elem: '#invoice-upload',
+                        url: '{:url("file/other")}?local=1&sub_dir=invoice',
+                        accept: 'file',
+                        exts: 'pdf|ofd|jpg|jpeg|png',
+                        field: 'file',
+                        done: function (res) {
+                            if (res.code == 1) {
+                                $('#invoice-file').val(res.data.uri);
+                                $('#invoice-file-name').text(res.data.name || '已上传');
+                                layer.msg('上传成功', {icon: 1});
+                            } else {
+                                layer.msg(res.msg, {icon: 2});
+                            }
+                        }
+                    });
+                },
+                yes: function (index) {
+                    var invoiceNo = $.trim($('#invoice-no').val());
+                    var invoiceFile = $('#invoice-file').val();
+                    if (!invoiceNo) {
+                        layer.msg('请填写发票号码', {icon: 2});
+                        return;
+                    }
+                    if (!invoiceFile) {
+                        layer.msg('请上传发票文件', {icon: 2});
+                        return;
+                    }
+                    postAction('{:url("order_invoice/mark")}', {id: data.id, invoice_no: invoiceNo, invoice_file: invoiceFile}, '开具成功', function () {
+                        layer.close(index);
+                    });
+                }
+            });
+        } else if (obj.event === 'resend') {
+            layer.confirm('确定要重新发送发票邮件到用户的接收邮箱吗？', {
+                icon: 3,
+                title: '补发邮件'
+            }, function (index) {
+                postAction('{:url("order_invoice/resend")}', {id: data.id}, '补发成功', function () {
+                    layer.close(index);
+                });
+            });
+        }
+    });
+
+    form.on('submit(invoice-export)', function () {
+        layer.msg('导出中请耐心等待', {time: 1500});
+        $.ajax({
+            url: '{:url("order_invoice/export")}',
+            type: 'get',
+            data: searchWhere(),
+            dataType: 'json',
+            timeout: 15000,
+            error: function () {
+                layer.msg('导出超时，请稍后再试', {icon: 2});
+            },
+            success: function (res) {
+                if (res.code == 1) {
+                    table.exportFile(res.data.exportTitle, res.data.exportData, res.data.exportExt, res.data.exportName);
+                } else {
+                    layer.msg(res.msg, {icon: 2});
+                }
+            }
+        });
+        return false;
+    });
+});
+</script>

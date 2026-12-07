@@ -122,7 +122,7 @@
                 "navigationStyle": "custom"
             }
         },
-        {
+                {
             "path": "pages/all_comments/all_comments",
             "style": {
                 "navigationBarTitleText": "全部评价"
@@ -237,7 +237,38 @@
                         "navigationBarTitleText": "签到"
                     }
                 },
-
+                {
+                    "path": "pages/invoice_apply/invoice_apply",
+                    "style": {
+                        "navigationBarTitleText": "申请发票",
+                        "navigationStyle": "custom"
+                    },
+                    "meta": {
+                        "auth": true
+                    }
+                },
+                {
+                    "path": "pages/invoice_list/invoice_list",
+                    "style": {
+                        "navigationBarTitleText": "我的发票",
+                        "navigationStyle": "custom",
+                        "enablePullDownRefresh": true
+                    },
+                    "meta": {
+                        "auth": true
+                    }
+                },
+                {
+                    "path": "pages/invoice_detail/invoice_detail",
+                    "style": {
+                        "navigationBarTitleText": "发票详情",
+                        "navigationStyle": "custom"
+                    },
+                    "meta": {
+                        "auth": true
+                    }
+                },
+                
                 {
                     "path": "pages/sign_detail/sign_detail",
                     "style": {

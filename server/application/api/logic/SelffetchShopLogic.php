@@ -21,7 +21,9 @@ namespace app\api\logic;
 
 
 use app\common\model\SelffetchShop;
+use app\common\enum\MapKeyEnum;
 use app\common\server\ConfigServer;
+use app\common\server\TiandituMapKeyServer;
 
 class SelffetchShopLogic
 {
@@ -78,6 +80,10 @@ class SelffetchShopLogic
     {
         return [
             'tx_map_key' => ConfigServer::get('map','tx_map_key',''),
+            // 前台启用地图类型：1-腾讯地图；2-天地图（PC 端自提定位按此类型选择定位方式）
+            'map_type'   => (int)ConfigServer::get('map','map_type', MapKeyEnum::TYPE_TENCENT),
+            // 天地图浏览器端密钥
+            'tdt_map_key' => TiandituMapKeyServer::getTiandituMapKey(MapKeyEnum::PLATFORM_BROWSER),
         ];
     }
 }

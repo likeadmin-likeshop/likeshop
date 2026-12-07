@@ -21,7 +21,7 @@ namespace app\admin\controller;
 
 
 use app\admin\logic\SelffetchShopLogic;
-use app\common\server\ConfigServer;
+use app\admin\logic\MapConfigLogic;
 
 class SelffetchShop extends AdminBase
 {
@@ -63,7 +63,10 @@ class SelffetchShop extends AdminBase
             $this->_success('添加成功');
         }
 
-        $this->assign('tx_map_key',ConfigServer::get('map','tx_map_key',''));
+        $mapConfig = MapConfigLogic::getConfig();
+        $this->assign('map_type', $mapConfig['map_type']);
+        $this->assign('tx_map_key', $mapConfig['tx_map_key']);
+        $this->assign('tdt_map_key', $mapConfig['tdt_map_key']);
         $this->assign('area_lists', json_encode(SelffetchShopLogic::getAreaLists(), JSON_UNESCAPED_UNICODE));
         return $this->fetch();
     }
@@ -91,7 +94,10 @@ class SelffetchShop extends AdminBase
             $this->_success('修改成功');
         }
 
-        $this->assign('tx_map_key',ConfigServer::get('map','tx_map_key',''));
+        $mapConfig = MapConfigLogic::getConfig();
+        $this->assign('map_type', $mapConfig['map_type']);
+        $this->assign('tx_map_key', $mapConfig['tx_map_key']);
+        $this->assign('tdt_map_key', $mapConfig['tdt_map_key']);
         $this->assign('area_lists', json_encode(SelffetchShopLogic::getAreaLists(), JSON_UNESCAPED_UNICODE));
         $this->assign('detail', SelffetchShopLogic::detail($id));
         return $this->fetch();

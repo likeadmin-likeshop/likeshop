@@ -143,21 +143,29 @@
     </div>
 </div>
 
-<!--<script charset="utf-8" src="https://map.qq.com/api/js?v=2.exp&key={$tx_map_key}"></script>-->
+{if $map_type == 2}
+<script>window.TDT_MAP_KEY = "{$tdt_map_key}";</script>
+<script src="https://api.tianditu.gov.cn/api?v=4.0&tk={$tdt_map_key}"></script>
+{else/}
 <script src="https://map.qq.com/api/gljs?v=1.exp&key={$tx_map_key}&libraries=service"></script>
+{/if}
 <script>
     layui.config({
         version:"{$front_version}",
         base: '/static/plug/layui-admin/dist/layuiadmin/' //静态资源所在路径
     }).extend({
         index: 'lib/index' //主入口模块
-    }).use(['index', 'form','like','laydate', 'txMap','customTxMap'], function(){
+    }).use(['index', 'form','like','laydate', 'txMap','customTxMap','customTdtMap'], function(){
         var $ = layui.$
             ,form = layui.form
             ,like = layui.like
             ,laydate = layui.laydate
             ,txMap = layui.txMap;
         var customTxMap = layui.customTxMap;
+        var customTdtMap = layui.customTdtMap;
+        // 地图类型：1-腾讯地图；2-天地图，选点模块对外方法一致，直接切换
+        var mapType = {$map_type};
+        var mapPicker = mapType == 2 ? customTdtMap : customTxMap;
 
 
         /*************************图片处理**********************************************/
@@ -270,9 +278,8 @@
 
 
         /*************************地图**********************************************/
-        //加载腾讯地图
-        // txMap.init();
-        customTxMap.initMap('map-container');
+        // 按后台启用的地图类型初始化选点模块（腾讯/天地图，对外方法一致）
+        mapPicker.initMap('map-container');
         //搜索地图
         $("#search_map").click(function () {
             var province = $("#province");
@@ -292,7 +299,7 @@
                 return;
             }
             intactAddress = province.find("option:selected").text() + city.find("option:selected").text() + district.find("option:selected").text() + address;
-            customTxMap.searchMap(intactAddress);
+            mapPicker.searchMap(intactAddress);
         })
     })
 </script>

@@ -1,62 +1,82 @@
 {layout name="layout1" /}
 <style>
-    .layui-form-label{
-        width: 100px;
-    }
-    .img-content{
-        height:80px;
-        line-height:80px
-    }
-    .img-container {
-        float: left;
-        opacity: 1;
-        position: relative;
-    }
-
-    .img-src {
-        width: 80px;
-        height: 80px;
-        padding: 4px;
-    }
-    .img-del-x {
-        position: absolute;
-        z-index: 100;
-        top: -4px;
-        right: -2px;
-        width: 20px;
-        height: 20px;
-        font-size: 16px;
-        line-height: 16px;
-        color: #fff;
-        text-align: center;
-        cursor: pointer;
-        background: hsla(0, 0%, 60%, .6);
-        border-radius: 10px;
-    }
+    .map-config-label{width: 120px;}
+    .map-config-tip{line-height: 22px;}
+    .map-current-tag{margin-left: 8px;}
+    .tdt-summary{margin-left: 10px;font-weight: normal;font-size: 12px;}
+    .tdt-summary-item{display: inline-block;height: 22px;line-height: 22px;padding: 0 10px;margin-right: 6px;border-radius: 11px;background: #f2f2f2;color: #666;}
+    .tdt-summary-item em{font-style: normal;font-weight: bold;color: #1e9fff;}
 </style>
 <div class="layui-fluid">
+    <!-- 地图类型与腾讯地图配置 -->
     <div class="layui-card">
+        <div class="layui-card-header">
+            基础设置
+            <span class="layui-badge layui-bg-blue map-current-tag" id="current-map-type">
+                {if $config.map_type == 2}天地图{else/}腾讯地图{/if}
+            </span>
+        </div>
         <div class="layui-card-body" pad15>
             <div class="layui-form" lay-filter="">
-
                 <div class="layui-form-item">
-                    <label class="layui-form-label">腾讯地图key：</label>
-                    <div class="layui-input-inline" style="width: 300px;">
-                        <input type="text"  name="tx_map_key" value="{$config.tx_map_key}" autocomplete="off" class="layui-input">
+                    <label class="layui-form-label map-config-label">前台地图类型：</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="map_type" value="1" title="腾讯地图" lay-filter="map_type" {if $config.map_type != 2}checked{/if}>
+                        <input type="radio" name="map_type" value="2" title="天地图" lay-filter="map_type" {if $config.map_type == 2}checked{/if}>
+                        <div class="layui-word-aux map-config-tip">
+                            默认腾讯地图。切换为天地图后，后台门店选点、PC 端门店自提定位将使用天地图能力，请先配置天地图密钥。
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label map-config-label">腾讯地图key：</label>
+                    <div class="layui-input-inline" style="width: 360px;">
+                        <input type="text" name="tx_map_key" value="{$config.tx_map_key}" autocomplete="off" placeholder="请输入腾讯地图key" class="layui-input">
+                    </div>
+                    <div class="layui-form-mid layui-word-aux">
+                        没有key可前往 <a href="https://lbs.qq.com/" target="_blank" style="color:#1e9fff;">lbs.qq.com</a> 申请
                     </div>
                 </div>
                 <div class="layui-form-item">
                     <div class="layui-input-block">
-                        <button class="layui-btn layui-btn-sm {$view_theme_color}" lay-submit lay-filter="set">确定</button>
+                        <button class="layui-btn layui-btn-sm {$view_theme_color}" lay-submit lay-filter="set">保存设置</button>
                     </div>
                 </div>
-
             </div>
+        </div>
+    </div>
 
+    <!-- 天地图多 key 池 -->
+    <div class="layui-card">
+        <div class="layui-card-header">
+            天地图配置
+            <span class="tdt-summary" id="tdt-summary">
+                <span class="tdt-summary-item">服务器端 <em class="tdt-count" data-platform="1">0</em></span>
+                <span class="tdt-summary-item">浏览器端 <em class="tdt-count" data-platform="2">0</em></span>
+                <span class="tdt-summary-item">安卓端 <em class="tdt-count" data-platform="3">0</em></span>
+            </span>
+        </div>
+        <div class="layui-card-body">
+            <div style="padding-bottom: 10px;">
+                <button class="layui-btn layui-btn-sm layuiadmin-btn-ad {$view_theme_color}" id="add-key">添加key</button>
+                <span class="layui-word-aux">
+                    同一平台可配置多个 key，调用失败时自动切换；每天 23:00 自动重置异常 key。
+                </span>
+            </div>
+            <div class="layui-word-aux" style="padding-bottom: 10px;">
+                天地图 key 需先在
+                <a href="https://console.tianditu.gov.cn/" target="_blank" style="color:#1e9fff;">天地图控制台</a>
+                注册并实名认证后申请，按用途区分服务器端 / 浏览器端 / 安卓端。
+            </div>
+            <table id="key-lists" lay-filter="key-lists"></table>
+
+            <script type="text/html" id="key-operation">
+                <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit">编辑</a>
+                <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+            </script>
         </div>
     </div>
 </div>
-
 
 <script>
     layui.config({
@@ -64,29 +84,142 @@
         base: '/static/plug/layui-admin/dist/layuiadmin/' //静态资源所在路径
     }).extend({
         index: 'lib/index' //主入口模块
-    }).use(['index','table','like','form'], function(){
+    }).use(['index','table','form','like'], function(){
         var $ = layui.$
             ,form = layui.form
-            ,like = layui.like;
+            ,table = layui.table
+            ,layer = layui.layer;
 
-        form.on('submit(set)', function (data) {
-            like.ajax({
-                url: '{:url("MapConfig/config")}'
-                , data: data.field
-                , type: 'post'
-                , success: function (res) {
-                    if (res.code == 1) {
-                        layer.msg(res.msg, {
-                            offset: '15px'
-                            , icon: 1
-                            , time: 1000
-                        },function () {
-                            location.href = location.href;
-                        });
-                    }
+        // 保存地图类型与腾讯key
+        form.on('submit(set)', function(data){
+            var field = data.field;
+            $.post('{:url("map_config/config")}', field, function(res){
+                if (res.code == 1) {
+                    layer.msg('设置成功', {icon: 1});
+                    var isTdt = String(field.map_type) === '2';
+                    $('#current-map-type').text(isTdt ? '天地图' : '腾讯地图');
+                } else {
+                    layer.msg(res.msg || '设置失败', {icon: 2});
                 }
             });
+            return false;
         });
 
+        // 密钥数量概览
+        function updateSummary(list){
+            var counts = {1: 0, 2: 0, 3: 0};
+            (list || []).forEach(function(item){
+                var platform = parseInt(item.platform, 10);
+                if (counts[platform] !== undefined) {
+                    counts[platform]++;
+                }
+            });
+            $('#tdt-summary .tdt-count').each(function(){
+                var platform = $(this).data('platform');
+                $(this).text(counts[platform] || 0);
+            });
+        }
+
+        // 密钥列表
+        function getKeyList(){
+            table.render({
+                elem: '#key-lists'
+                , url: '{:url("map_config/keyList")}'
+                , page: false
+                , cols: [[
+                    {field: 'id', title: 'ID', width: 80, align: 'center'}
+                    , {field: 'key', title: '天地图key', minWidth: 320}
+                    , {field: 'platform_desc', title: '平台', width: 120}
+                    , {field: 'status_desc', title: '状态', width: 100}
+                    , {field: 'error_info_text', title: '异常信息', minWidth: 200}
+                    , {fixed: 'right', title: '操作', toolbar: '#key-operation', width: 150}
+                ]]
+                , text: {none: '暂无数据，请先添加天地图key'}
+                , parseData: function (res) {
+                    return {
+                        "code": res.code,
+                        "msg": res.msg,
+                        "count": (res.data || []).length,
+                        "data": res.data || [],
+                    };
+                }
+                , done: function(res){
+                    updateSummary(res.data);
+                }
+            });
+        }
+        getKeyList();
+
+        // 新增/编辑弹窗（key 池仅维护天地图密钥）
+        function openForm(data){
+            var isEdit = !!data;
+            var row = data || {id: 0, key: '', platform: 1};
+            layer.open({
+                type: 1,
+                title: isEdit ? '编辑天地图key' : '添加天地图key',
+                area: ['520px', '320px'],
+                content: '<div class="layui-form" style="padding:20px 24px 0 0;">'
+                    + '<div class="layui-form-item"><label class="layui-form-label">平台</label>'
+                    + '<div class="layui-input-block"><select name="platform">'
+                    + '<option value="1" ' + (row.platform == 1 ? 'selected' : '') + '>服务器端</option>'
+                    + '<option value="2" ' + (row.platform == 2 ? 'selected' : '') + '>浏览器端</option>'
+                    + '<option value="3" ' + (row.platform == 3 ? 'selected' : '') + '>安卓端</option>'
+                    + '</select></div></div>'
+                    + '<div class="layui-form-item"><label class="layui-form-label">key</label>'
+                    + '<div class="layui-input-block"><input type="text" name="key" value="' + (row.key || '') + '" placeholder="请输入天地图key" class="layui-input"></div></div>'
+                    + '<div class="layui-form-item"><div class="layui-input-block">'
+                    + '<button class="layui-btn layui-btn-sm {$view_theme_color}" id="key-submit">确定</button>'
+                    + '</div></div></div>',
+                success: function(layero){
+                    form.render('select');
+                    var $layero = $(layero);
+                    $layero.find('#key-submit').on('click', function(){
+                        var post = {
+                            id: row.id || 0,
+                            key: $.trim($layero.find('input[name=key]').val()),
+                            type: 2,
+                            platform: $layero.find('select[name=platform]').val()
+                        };
+                        if (!post.key) {
+                            layer.msg('请输入key', {icon: 2});
+                            return;
+                        }
+                        var url = isEdit ? '{:url("map_config/editKey")}' : '{:url("map_config/addKey")}';
+                        $.post(url, post, function(res){
+                            if (res.code == 1) {
+                                layer.msg(isEdit ? '编辑成功' : '添加成功', {icon: 1});
+                                layer.closeAll('page');
+                                table.reload('key-lists');
+                            } else {
+                                layer.msg(res.msg || '操作失败', {icon: 2});
+                            }
+                        });
+                    });
+                }
+            });
+        }
+
+        $('#add-key').on('click', function(){
+            openForm(null);
+        });
+
+        table.on('tool(key-lists)', function(obj){
+            var data = obj.data;
+            if (obj.event === 'edit') {
+                openForm(data);
+            } else if (obj.event === 'del') {
+                layer.confirm('确定删除该key吗？', {icon: 3, title: '提示'}, function(index){
+                    $.post('{:url("map_config/delKey")}', {id: data.id}, function(res){
+                        if (res.code == 1) {
+                            layer.msg('删除成功', {icon: 1});
+                            table.reload('key-lists');
+                        } else {
+                            layer.msg(res.msg || '删除失败', {icon: 2});
+                        }
+                    });
+                    layer.close(index);
+                });
+            }
+        });
     });
 </script>

@@ -40,9 +40,14 @@
           <div class="address-con" v-if="selffetchShopID">
             <div>
               <span class="bold">{{ checkedSelffetchShop.name }}</span>
-              <span class="muted ml10">
+              <span
+                class="muted ml10 distance-link"
+                title="查看门店地图位置"
+                @click="showShopMap(checkedSelffetchShop)"
+              >
                 <i class="el-icon-position"></i>
                 {{ checkedSelffetchShop.distance }}
+                <i class="el-icon-arrow-right"></i>
               </span>
             </div>
             <div class="lighter mt8">
@@ -316,6 +321,7 @@
     <address-list v-model="showAddress" @confirm="changeAddress" />
 
     <selffetch-shop-list
+      ref="selffetchList"
       v-model="showSelffetch"
       :list="selffetchShop"
       @load="getShopList"
@@ -328,6 +334,7 @@
 import { mapActions } from "vuex";
 import { Message } from "element-ui";
 import { importCDN } from "../utils/tools";
+import { wgs84ToGcj02 } from "../utils/coordinate";
 import SelffetchShopList from "../components/selffetchShopList.vue";
 
 export default {
@@ -412,6 +419,7 @@ export default {
           .then((data) => {
             asyncData.orderInfo = data;
             asyncData.address = data?.address;
+            asyncData.addressId = data?.address?.id ?? "";
           })
           .catch((err) => {
             throw new Error(err);
@@ -498,23 +506,63 @@ export default {
       this.contactPhoneEdit = false;
       this.contactPhone = this.contactPhoneValue;
     },
+    /**
+     * 已选门店：点距离查看门店地图位置
+     */
+    showShopMap(shop) {
+      if (!shop) return;
+      const listComp = this.$refs.selffetchList;
+      if (listComp && typeof listComp.showMap === "function") {
+        listComp.showMap(shop);
+      }
+    },
+
     getMapKey() {
       this.$get("selffetch_shop/getMapKey")
         .then(({ code, data, msg }) => {
           if (code != 1) throw new Error(msg);
-          return this.getCurrentPosition(data.tx_map_key);
+          // 按后台启用的地图类型选择定位方式：1-腾讯地图；2-天地图
+          return this.getCurrentPosition(data.tx_map_key, data.map_type);
         })
         .then(({ lat, lng }) => {
           this.lat = lat;
           this.lng = lng;
         })
         .catch((err) => {
-          Message.error("定位获取失败");
-          console.log(err);
+          // 定位只影响自提点按距离排序，拿不到位置不该打断下单流程，也不再弹「定位获取失败」
+          console.log("[confirm_order] 定位失败", err);
         });
     },
     // 获取当前位置
-    getCurrentPosition(key) {
+    getCurrentPosition(key, mapType) {
+      // 浏览器原生定位兜底（WGS84 转回系统坐标 GCJ-02）
+      const nativeLocation = () =>
+        new Promise((resolve, reject) => {
+          if (!navigator.geolocation) {
+            return reject(new Error("当前浏览器不支持定位"));
+          }
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const gcj = wgs84ToGcj02(
+                position.coords.longitude,
+                position.coords.latitude
+              );
+              resolve({ lat: gcj.lat, lng: gcj.lng });
+            },
+            (err) => reject(err),
+            { enableHighAccuracy: true, timeout: 5000 }
+          );
+        });
+
+      // 天地图模式：无腾讯定位 SDK，改用浏览器原生定位
+      if (Number(mapType) === 2) {
+        return nativeLocation();
+      }
+      // 后台没配腾讯地图 key 时不能加载 SDK：SDK 自身会 alert("请输入key!")，
+      // 用户点「确认」后还会接着报「定位获取失败」，等于把下单流程卡住
+      if (!key) {
+        return nativeLocation();
+      }
       return new Promise((resolve, reject) => {
         const URL =
           "https://mapapi.qq.com/web/mapComponents/geoLocation/v/geolocation.min.js";
@@ -619,6 +667,7 @@ export default {
           let { address } = data;
           this.orderInfo = data;
           this.address = address;
+          this.addressId = address?.id ?? "";
         } else if (action == "submit") {
           this.getPublicData();
           this.$router.replace({
@@ -633,6 +682,13 @@ export default {
   },
 
   watch: {
+    // 切到自提时才需要定位（用于自提点按距离排序），快递配送全程不碰定位
+    delivery(val) {
+      if (Number(val) === 2 && !this.lat) {
+        this.getMapKey();
+      }
+    },
+
     contactNameValue(value) {
       this.contactName = value;
     },
@@ -652,7 +708,10 @@ export default {
 
     this.contactNameValue = this.orderInfo?.address?.contact ?? "";
     this.contactPhoneValue = this.orderInfo?.address?.telephone ?? "";
-    this.getMapKey();
+    // 快递配送不需要定位，只有自提时才去取当前位置
+    if (Number(this.delivery) === 2) {
+      this.getMapKey();
+    }
     // this.initSelffetchShop();
   },
 };
@@ -661,6 +720,13 @@ export default {
 <style lang="scss" scoped>
 .confirm-order {
   padding: 16px 0;
+  .distance-link {
+    cursor: pointer;
+    transition: color .2s;
+    &:hover {
+      color: $-color-primary;
+    }
+  }
   .title {
     padding: 12px 20px;
     font-weight: bold;

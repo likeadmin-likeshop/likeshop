@@ -18,6 +18,7 @@
 // +----------------------------------------------------------------------
 namespace app\admin\controller;
 use app\admin\logic\MapConfigLogic;
+use app\common\enum\MapKeyEnum;
 
 class MapConfig extends AdminBase{
 
@@ -39,6 +40,77 @@ class MapConfig extends AdminBase{
             return $this->_success('设置成功',[]);
         }
         $this->assign('config',MapConfigLogic::getConfig());
+        $this->assign('type_desc', MapKeyEnum::getTypeDesc());
+        $this->assign('platform_desc', MapKeyEnum::getPlatformDesc());
         return $this->fetch();
+    }
+
+    /**
+     * @notes 地图密钥列表
+     * @return \think\response\Json
+     * @author likeshop.cn.team
+     */
+    public function keyList()
+    {
+        return $this->_success('', MapConfigLogic::getKeyList());
+    }
+
+    /**
+     * @notes 新增地图密钥
+     * @return \think\response\Json
+     * @author likeshop.cn.team
+     */
+    public function addKey()
+    {
+        $post = $this->request->post();
+        $result = MapConfigLogic::addKey($post);
+        if ($result !== true) {
+            return $this->_error($result);
+        }
+        return $this->_success('添加成功');
+    }
+
+    /**
+     * @notes 编辑地图密钥
+     * @return \think\response\Json
+     * @author likeshop.cn.team
+     */
+    public function editKey()
+    {
+        $post = $this->request->post();
+        $result = MapConfigLogic::editKey($post);
+        if ($result !== true) {
+            return $this->_error($result);
+        }
+        return $this->_success('编辑成功');
+    }
+
+    /**
+     * @notes 删除地图密钥
+     * @return \think\response\Json
+     * @author likeshop.cn.team
+     */
+    public function delKey()
+    {
+        $id = (int)$this->request->post('id', 0);
+        if (empty($id)) {
+            return $this->_error('参数错误');
+        }
+        MapConfigLogic::delKey($id);
+        return $this->_success('删除成功');
+    }
+
+    /**
+     * @notes 地图密钥详情
+     * @return \think\response\Json
+     * @author likeshop.cn.team
+     */
+    public function detailKey()
+    {
+        $id = (int)$this->request->post('id', 0);
+        if (empty($id)) {
+            return $this->_error('参数错误');
+        }
+        return $this->_success('', MapConfigLogic::detailKey($id));
     }
 }

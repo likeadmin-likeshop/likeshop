@@ -9,6 +9,7 @@
 			<cate-three v-if="appConfig.cate_style == 4" :list="cateList"></cate-three>
 			<cate-four v-if="appConfig.cate_style == 1" :list="cateList"></cate-four>
 		</view>
+		<custom-tabbar :show-placeholder="false" />
 	</view>
 </template>
 
@@ -87,7 +88,7 @@
 				}
 			}
 			.content {
-				height: calc(100vh - #{$header-height} - var(--window-top) - var(--window-bottom));
+				height: calc(100vh - #{$header-height} - var(--window-top) - 100rpx - env(safe-area-inset-bottom));
 			}
 		}
 		

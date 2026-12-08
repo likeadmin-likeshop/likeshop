@@ -27,7 +27,7 @@
           <div class="layui-tab-content">
             <div class="layui-tab-item layui-show">
               <!-- 导航项 -->
-              <button class="layui-btn layui-btn-normal layui-btn-sm layui-hide" data-type="add">新增</button>
+              <button class="layui-btn layui-btn-normal layui-btn-sm" data-type="add">新增</button>
               <table id="navigator-list" lay-filter="navigator-list"></table>
               <script type="text/html" id="selectd_icon">
                 {{#  if(d.selected_icon != ''){ }}
@@ -41,7 +41,7 @@
               </script>
               <script type="text/html" id="operation">
                 <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit">编辑</button>
-<!--                <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del">删除</button>-->
+                <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del">删除</button>
               </script>
             </div>
             <div class="layui-tab-item">
@@ -102,10 +102,12 @@
         elem: '#navigator-list'
         ,url: '{:url("menu_decorate/bottomNavigation")}'
         ,cols: [[
-          {field: 'name', title: '导航名称',width: 200, align: 'center'}
-          ,{title: '选中图标', width: 160, templet: '#selectd_icon', align: 'center'}
-          ,{title: '未选中图标', width: 160, templet: '#un_selected_icon', align: 'center'}
-          ,{fixed: 'right', title: '操作', align: 'center', toolbar: '#operation', align: 'center'}
+          {field: 'name', title: '导航名称', minWidth: 120, align: 'center'}
+          ,{field: 'link', title: '跳转页面', minWidth: 220, align: 'center'}
+          ,{field: 'sort', title: '排序', width: 90, align: 'center'}
+          ,{title: '选中图标', minWidth: 110, templet: '#selectd_icon', align: 'center'}
+          ,{title: '未选中图标', minWidth: 110, templet: '#un_selected_icon', align: 'center'}
+          ,{title: '操作', minWidth: 170, align: 'center', toolbar: '#operation'}
         ]]
         ,page:true
         ,text: {none: '暂无数据！'}

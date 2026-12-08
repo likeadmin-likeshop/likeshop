@@ -119,9 +119,9 @@ class Index extends ApiBase
     public function config()
     {
         $navigation = Db::name('dev_navigation')
-          ->field('name,selected_icon,un_selected_icon')
+          ->field('name,link,selected_icon,un_selected_icon,sort')
           ->where('del', 0)
-          ->order('id', 'desc')
+          ->order('sort desc, id desc')
           ->select();
         foreach($navigation as &$item) {
           $item['selected_icon'] =  empty($item['selected_icon']) ? '' : UrlServer::getFileUrl($item['selected_icon']);

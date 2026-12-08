@@ -36,7 +36,7 @@ export default {
             })
         }
         //#ifdef H5
-        const { clarity_app_id } = this.site_statistic
+        const { clarity_app_id } = this.site_statistic || {}
         if (clarity_app_id) {
             ;(function (c, l, a, r, i, t, y) {
                 c[a] =
@@ -102,7 +102,7 @@ export default {
                     setTabbar()
                 }
             } catch (e) {
-                uni.showTabBar()
+                uni.hideTabBar({ animation: false })
             }
         },
         bindCode(options) {

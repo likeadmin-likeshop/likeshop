@@ -311,6 +311,8 @@
                 boxShadow: '0px 3px 6px rgba(0, 0, 0, 0.1)'
             }"
         ></u-back-top>
+
+        <custom-tabbar />
     </view>
 </template>
 
@@ -383,16 +385,16 @@ export default {
                         }, 100)
                         this.showPrivacyPopup = true
                     } else {
-                        uni.showTabBar()
+                        uni.hideTabBar({ animation: false })
                     }
                 },
                 fail: (err) => {
-                    uni.showTabBar()
+                    uni.hideTabBar({ animation: false })
                     console.log(err)
                 }
             })
         } else {
-            uni.showTabBar()
+            uni.hideTabBar({ animation: false })
         }
 
         // #endif
@@ -504,7 +506,7 @@ export default {
                     setTabbar()
                 }
             } catch (e) {
-                uni.showTabBar()
+                uni.hideTabBar({ animation: false })
             }
             this.getShareInfo()
             this.getUser()

@@ -50,6 +50,23 @@
     </div>
   </div>
   <div class="layui-form-item">
+    <label class="layui-form-label reqRed">跳转页面</label>
+    <div class="layui-input-block" style="width: 260px;">
+      <select name="link" lay-verify="required">
+        <option value="">请选择跳转页面</option>
+        {foreach $link_options as $opt}
+        <option value="{$opt.link}" {if $navigation.link == $opt.link}selected{/if}>{$opt.name}（{$opt.link}）</option>
+        {/foreach}
+      </select>
+    </div>
+  </div>
+  <div class="layui-form-item">
+    <label class="layui-form-label">排序</label>
+    <div class="layui-input-block" style="width: 200px;">
+      <input type="number" name="sort" value="{$navigation.sort}" class="layui-input" placeholder="数字越大越靠前" />
+    </div>
+  </div>
+  <div class="layui-form-item">
     <label class="layui-form-label">选中图标</label>
     <div class="layui-input-block" style="width: 200px;">
       <div class="img-content">
@@ -128,5 +145,6 @@
           var image = $(this).attr('src');
           like.showImg(image,600);
       });
+      form.render();
   });
 </script>

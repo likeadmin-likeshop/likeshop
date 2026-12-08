@@ -1,0 +1,194 @@
+{layout name="layout1" /}
+<style>
+    .images-preview { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .img-item { position: relative; width: 100px; height: 100px; border: 1px solid #eee; border-radius: 4px; overflow: hidden; }
+    .img-item img { width: 100%; height: 100%; object-fit: cover; }
+    .img-item .del { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; cursor: pointer; }
+    .img-item .first { position: absolute; left: 0; bottom: 0; padding: 1px 4px; background: #1e9fff; color: #fff; font-size: 11px; }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">编辑云逛街内容</div>
+        <div class="layui-card-body" style="max-width: 800px;">
+            <form class="layui-form" action="" method="post">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">内容类型</label>
+                    <div class="layui-input-block">
+                        <select name="type" id="type" lay-filter="typeFilter">
+                            <option value="1" {if condition="$info['type'] eq 1"}selected{/if}>视频</option>
+                            <option value="2" {if condition="$info['type'] eq 2"}selected{/if}>图文</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">标题</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="title" required lay-verify="required" value="{$info.title}" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item" id="videoBox">
+                    <label class="layui-form-label">视频地址</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="video_url" value="{$info.video_url}" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">封面图</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="cover_image" id="cover_image" value="{$info.cover_image}" class="layui-input" style="margin-bottom:10px;">
+                        <button type="button" class="layui-btn layui-btn-sm" id="uploadCover">上传封面</button>
+                    </div>
+                </div>
+                <div class="layui-form-item" id="imagesBox" {if condition="$info['type'] neq 2"}style="display:none;"{/if}>
+                    <label class="layui-form-label">图文图片</label>
+                    <div class="layui-input-block">
+                        <div id="imagesPreview" class="images-preview"></div>
+                        <button type="button" class="layui-btn layui-btn-sm" id="uploadImages">上传图片</button>
+                        <input type="hidden" name="images" value="">
+                        <div class="layui-word-aux">最多9张，第一张自动作为封面；建议宽度一致，展示更整齐</div>
+                    </div>
+                </div>
+                <div class="layui-form-item" id="contentBox" {if condition="$info['type'] neq 2"}style="display:none;"{/if}>
+                    <label class="layui-form-label">图文正文</label>
+                    <div class="layui-input-block">
+                        <textarea name="content" class="layui-textarea">{$info.content}</textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">关联商品ID</label>
+                    <div class="layui-input-block">
+                        <input type="number" name="product_id" value="{$info.product_id}" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">排序</label>
+                    <div class="layui-input-block">
+                        <input type="number" name="sort" value="{$info.sort}" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-block">
+                        <select name="status">
+                            <option value="1" {if condition="$info['status'] eq 1"}selected{/if}>上架</option>
+                            <option value="0" {if condition="$info['status'] eq 0"}selected{/if}>下架</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button class="layui-btn" lay-submit lay-filter="submitForm">保存</button>
+                        <button type="button" class="layui-btn layui-btn-primary" onclick="history.back()">返回</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+layui.use(['form', 'layer', 'upload'], function(){
+    var form = layui.form, $ = layui.$, layer = layui.layer, upload = layui.upload;
+    var maxImages = 9;
+    var imagesArr = {:json_encode($info['images_arr'], JSON_UNESCAPED_UNICODE)};
+
+    function renderImages() {
+        var html = '';
+        imagesArr.forEach(function(url, i){
+            html += '<div class="img-item" data-index="' + i + '">'
+                + '<img src="' + url + '">'
+                + '<span class="del" title="删除">×</span>'
+                + (i === 0 ? '<span class="first">首图</span>' : '')
+                + '</div>';
+        });
+        $('#imagesPreview').html(html);
+        $('input[name="images"]').val(imagesArr.length ? JSON.stringify(imagesArr) : '');
+        if (imagesArr.length && !$('#cover_image').val()) {
+            $('#cover_image').val(imagesArr[0]);
+        }
+    }
+
+    function toggleType(value) {
+        if (value == 2) {
+            $('#videoBox').hide();
+            $('#contentBox').show();
+            $('#imagesBox').show();
+        } else {
+            $('#videoBox').show();
+            $('#contentBox').hide();
+            $('#imagesBox').hide();
+        }
+    }
+
+    form.on('select(typeFilter)', function(data){
+        toggleType(data.value);
+    });
+
+    upload.render({
+        elem: '#uploadCover',
+        url: "{:url('file/image')}",
+        accept: 'images',
+        done: function(res){
+            if (res.code == 1) {
+                $('#cover_image').val(res.data.uri || '');
+                layer.msg('上传成功');
+            } else {
+                layer.msg(res.msg || '上传失败');
+            }
+        }
+    });
+
+    upload.render({
+        elem: '#uploadImages',
+        url: "{:url('file/image')}",
+        accept: 'images',
+        multiple: true,
+        number: maxImages,
+        done: function(res){
+            if (res.code == 1) {
+                if (imagesArr.length >= maxImages) {
+                    layer.msg('最多上传' + maxImages + '张图片');
+                    return;
+                }
+                imagesArr.push(res.data.uri || '');
+                renderImages();
+                layer.msg('上传成功');
+            } else {
+                layer.msg(res.msg || '上传失败');
+            }
+        }
+    });
+
+    $(document).on('click', '.img-item .del', function(){
+        var index = parseInt($(this).parent().attr('data-index'));
+        var removed = imagesArr[index];
+        imagesArr.splice(index, 1);
+        if ($('#cover_image').val() === removed) {
+            $('#cover_image').val(imagesArr[0] || '');
+        }
+        renderImages();
+    });
+
+    form.on('submit(submitForm)', function(data){
+        var type = parseInt(data.field.type || 1);
+        if (type == 2 && !imagesArr.length && !data.field.cover_image) {
+            layer.msg('图文内容请至少上传一张图片');
+            return false;
+        }
+        data.field.images = imagesArr.length ? JSON.stringify(imagesArr) : '';
+        $.post('/admin/video/edit?id={$info.id}', data.field, function(res){
+            if (res.code == 1) {
+                layer.msg('保存成功', {icon: 1}, function(){
+                    location.href = '/admin/video/lists';
+                });
+            } else {
+                layer.msg(res.msg);
+            }
+        });
+        return false;
+    });
+
+    renderImages();
+    toggleType('{$info.type}');
+});
+</script>

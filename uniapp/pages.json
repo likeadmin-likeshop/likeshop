@@ -122,7 +122,18 @@
                 "navigationStyle": "custom"
             }
         },
-                {
+        {
+            "path": "pages/cloud_shop/cloud_shop",
+            "style": {
+                "navigationStyle": "custom",
+                "navigationBarTitleText": "云逛街",
+                "enablePullDownRefresh": true,
+                "backgroundColor": "#000000",
+                "backgroundColorTop": "#000000",
+                "backgroundColorBottom": "#000000"
+            }
+        },
+        {
             "path": "pages/all_comments/all_comments",
             "style": {
                 "navigationBarTitleText": "全部评价"
@@ -268,7 +279,7 @@
                         "auth": true
                     }
                 },
-                
+
                 {
                     "path": "pages/sign_detail/sign_detail",
                     "style": {

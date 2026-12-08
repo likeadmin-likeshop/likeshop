@@ -2,7 +2,7 @@
   <view class="shop-cart">
     <view
       class="main"
-      :style="{ 'padding-bottom': cartType == 1 ? '100rpx' : 0 }"
+      :style="{ 'padding-bottom': cartType == 1 ? 'calc(200rpx + env(safe-area-inset-bottom))' : 0 }"
     >
       <view
         v-for="(item, index) in cartLists"
@@ -136,6 +136,8 @@
         <view style="margin: 30rpx 0">确认删除该商品吗？</view>
       </view>
     </u-modal>
+
+    <custom-tabbar />
   </view>
 </template>
 
@@ -367,7 +369,7 @@ export default {
     width: 100%;
     height: 100rpx;
     box-shadow: 0px 0px 12px rgba(0, 0, 0, 0.1);
-    bottom: var(--window-bottom);
+    bottom: calc(100rpx + env(safe-area-inset-bottom));
     box-sizing: border-box;
     z-index: 20;
 
@@ -387,7 +389,7 @@ export default {
   }
 
   .login {
-    height: calc(100vh - var(--window-bottom));
+    height: calc(100vh - 100rpx - env(safe-area-inset-bottom));
     background: #fff;
     text-align: center;
 

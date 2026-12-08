@@ -1,6 +1,6 @@
 /*
 =============================================================
-从 php-b2c 移植：订单发票 + 邮件配置
+从 php-b2c 移植：订单发票 + 邮件配置 + 云逛街
 适用：likeshop B2C 单商户版（ThinkPHP 5.1，表前缀 ls_）
 执行：数据库内直接运行；可重复执行（建表/加字段/菜单均做了存在性判断）
 说明：脚本不含任何密钥，SMTP 请在「商城设置-邮件配置」填写
@@ -42,6 +42,85 @@ CREATE TABLE IF NOT EXISTS `ls_order_invoice` (
   INDEX `idx_status`(`status`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='订单发票申请表';
 
+/*
+-------------------------------------------------------------
+二、云逛街（短视频/图文内容流）
+-------------------------------------------------------------
+*/
+CREATE TABLE IF NOT EXISTS `ls_mall_video` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `shop_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '商家id(B2C单商户固定为0)',
+  `type` tinyint(1) NOT NULL DEFAULT 1 COMMENT '内容类型 1视频 2图文',
+  `title` varchar(100) NOT NULL DEFAULT '' COMMENT '标题',
+  `content` varchar(500) NOT NULL DEFAULT '' COMMENT '图文正文(选填)',
+  `video_url` varchar(500) NOT NULL DEFAULT '' COMMENT '视频地址',
+  `cover_image` varchar(500) NOT NULL DEFAULT '' COMMENT '封面图',
+  `images` text NULL COMMENT '图文图片(JSON数组,最多9张)',
+  `product_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '关联商品id(0不关联)',
+  `view_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '播放次数',
+  `like_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '点赞数',
+  `sort` int(10) NOT NULL DEFAULT 0 COMMENT '排序(越大越前)',
+  `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '0下架 1上架',
+  `audit_status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '0待审核 1已通过 2已拒绝',
+  `audit_remark` varchar(255) NOT NULL DEFAULT '' COMMENT '审核备注/拒绝原因',
+  `create_time` int(10) NULL DEFAULT NULL COMMENT '创建时间',
+  `update_time` int(10) NULL DEFAULT NULL COMMENT '更新时间',
+  `delete_time` int(10) NOT NULL DEFAULT 0 COMMENT '删除时间(0未删除)',
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_shop` (`shop_id`,`status`) USING BTREE,
+  KEY `idx_status_audit` (`status`,`audit_status`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云逛街内容表';
+
+CREATE TABLE IF NOT EXISTS `ls_mall_video_like` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `video_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '内容id',
+  `user_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '用户id',
+  `create_time` int(10) UNSIGNED NULL DEFAULT NULL COMMENT '点赞时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_user_video` (`user_id`,`video_id`) USING BTREE,
+  KEY `idx_video` (`video_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云逛街点赞记录表';
+
+/*
+商品收藏增加来源字段（0手动收藏 1云逛街点赞触发）
+*/
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ls_goods_collect' AND COLUMN_NAME = 'source');
+SET @sql = IF(@col_exists = 0,
+  'ALTER TABLE `ls_goods_collect` ADD COLUMN `source` tinyint(1) NOT NULL DEFAULT 0 COMMENT ''收藏来源：0-手动收藏；1-云逛街点赞触发'' AFTER `create_time`',
+  'DO 0');
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+/*
+底部导航增加跳转路径与排序字段（旧库仅有图标列，后台装修按 link 跳转、按 sort 排序）
+*/
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ls_dev_navigation' AND COLUMN_NAME = 'link');
+SET @sql = IF(@col_exists = 0,
+  'ALTER TABLE `ls_dev_navigation` ADD COLUMN `link` varchar(255) NOT NULL DEFAULT '''' COMMENT ''跳转页面路径'' AFTER `name`',
+  'DO 0');
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ls_dev_navigation' AND COLUMN_NAME = 'sort');
+SET @sql = IF(@col_exists = 0,
+  'ALTER TABLE `ls_dev_navigation` ADD COLUMN `sort` int(11) NOT NULL DEFAULT 0 COMMENT ''排序（越大越靠前）'' AFTER `un_selected_icon`',
+  'DO 0');
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+/*
+回填既有底部导航的默认跳转路径（按名称匹配，空 link 才补）
+*/
+UPDATE `ls_dev_navigation` SET `link` = '/pages/index/index' WHERE `name` = '首页' AND (`link` IS NULL OR `link` = '');
+UPDATE `ls_dev_navigation` SET `link` = '/pages/sort/sort' WHERE `name` = '分类' AND (`link` IS NULL OR `link` = '');
+UPDATE `ls_dev_navigation` SET `link` = '/pages/shop_cart/shop_cart' WHERE `name` = '购物车' AND (`link` IS NULL OR `link` = '');
+UPDATE `ls_dev_navigation` SET `link` = '/pages/user/user' WHERE `name` = '我的' AND (`link` IS NULL OR `link` = '');
 
 /*
 -------------------------------------------------------------
@@ -68,6 +147,7 @@ WHERE NOT EXISTS (SELECT 1 FROM `ls_config` AS c WHERE c.`type` = 'mail' AND c.`
 */
 SET @order_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '订单' AND `pid` = 0 AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 37);
 SET @shop_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '商城设置' AND `pid` = 0 AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 56);
+SET @market_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '营销' AND `pid` = 0 AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 39);
 
 /*
 6.1 订单发票
@@ -110,3 +190,37 @@ WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mail_setting/save' 
 INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
 SELECT 2, 0, @mail_menu_id, '测试发送', '', 'mail_setting/test', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mail_setting/test' AND `type` = 2 AND `del` = 0);
+
+/*
+6.3 云逛街
+*/
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @market_parent_id, '云逛街', '', '', 60, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `name` = '云逛街' AND `pid` = @market_parent_id AND `del` = 0);
+SET @cloud_id = (SELECT `id` FROM `ls_dev_auth` WHERE `name` = '云逛街' AND `pid` = @market_parent_id AND `del` = 0 ORDER BY `id` ASC LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @cloud_id, '发布内容', '', 'video/publish', 60, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/publish' AND `type` = 1 AND `del` = 0);
+SET @publish_menu_id = (SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'video/publish' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @cloud_id, '云逛街内容', '', 'video/lists', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/lists' AND `type` = 1 AND `del` = 0);
+SET @content_menu_id = (SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'video/lists' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @publish_menu_id, '发布内容', '', 'video/publish', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/publish' AND `type` = 2 AND `del` = 0);
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '查看内容列表', '', 'video/lists', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/lists' AND `type` = 2 AND `del` = 0);
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '上下架', '', 'video/changeStatus', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/changeStatus' AND `type` = 2 AND `del` = 0);
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '删除', '', 'video/del', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/del' AND `type` = 2 AND `del` = 0);
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '搜索商品', '', 'video/goodsSearch', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/goodsSearch' AND `type` = 2 AND `del` = 0);

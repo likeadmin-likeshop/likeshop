@@ -264,6 +264,7 @@ class MenuDecorate extends AdminBase{
           $this->_error($result['msg']);
         }
       }
+      $this->assign('link_options', MenuDecorateLogic::navigationLinkOptions());
       return $this->fetch();
     }
 
@@ -284,6 +285,7 @@ class MenuDecorate extends AdminBase{
       $id = $this->request->get('id');
       $navigation = MenuDecorateLogic::getNavigation($id);
       $this->assign('navigation', $navigation);
+      $this->assign('link_options', MenuDecorateLogic::navigationLinkOptions());
       return $this->fetch();
     }
 

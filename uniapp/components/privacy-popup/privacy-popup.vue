@@ -72,7 +72,7 @@ export default {
     },
     handleAgreePrivacyAuthorization() {
       this.$emit("input", false);
-      uni.showTabBar();
+      uni.hideTabBar({ animation: false });
       // if (this.appConfig.is_open_nearby) {
       //   // this.initLocationFunc();
       // }

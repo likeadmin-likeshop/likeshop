@@ -88,7 +88,7 @@ class MenuDecorateLogic{
         foreach ($lists as &$item){
             $item['image'] = UrlServer::getFileUrl($item['image']);
             if($item['link_type'] == 1){
-                $content = Menu_::getMenuContent(1,$item['link_address']);
+                $content = Menu_::getMenuContent(2,$item['link_address']);
                 $item['link_address'] = $content['link'] ?? '';
             }
         }
@@ -190,10 +190,18 @@ class MenuDecorateLogic{
         'msg' => '导航名称已存在'
       ];
     }
+    if(empty($post['link'])) {
+      return [
+        'flag' => false,
+        'msg' => '请选择跳转页面'
+      ];
+    }
     $data = [
       'name' => trim($post['name']),
-      'selected_icon' => trim($post['selected_icon']),
-      'un_selected_icon' => trim($post['un_selected_icon']),
+      'link' => trim($post['link']),
+      'selected_icon' => self::normalizeIconPath($post['selected_icon']),
+      'un_selected_icon' => self::normalizeIconPath($post['un_selected_icon']),
+      'sort' => intval(isset($post['sort']) ? $post['sort'] : 0),
       'create_time' => time(),
       'del' => 0
     ];
@@ -219,9 +227,9 @@ class MenuDecorateLogic{
     $lists = Db::name('dev_navigation')
       ->where('del', 0)
       ->page($get['page'], $get['limit'])
-      ->order('id', 'desc')
+      ->order('sort desc, id desc')
       ->select();
-    $count = Db::name('dev_navigation')->count();
+    $count = Db::name('dev_navigation')->where('del', 0)->count();
     foreach($lists as &$item) {
       $item['selected_icon'] = UrlServer::getFileUrl($item['selected_icon']);
       $item['un_selected_icon'] = UrlServer::getFileUrl($item['un_selected_icon']);
@@ -266,10 +274,18 @@ class MenuDecorateLogic{
         'msg' => '导航名称已存在'
       ];
     }
+    if(empty($post['link'])) {
+      return [
+        'flag' => false,
+        'msg' => '请选择跳转页面'
+      ];
+    }
     $updateData = [
       'name' => trim($post['name']),
-      'selected_icon' => trim($post['selected_icon']),
-      'un_selected_icon' => trim($post['un_selected_icon']),
+      'link' => trim($post['link']),
+      'selected_icon' => self::normalizeIconPath($post['selected_icon']),
+      'un_selected_icon' => self::normalizeIconPath($post['un_selected_icon']),
+      'sort' => intval(isset($post['sort']) ? $post['sort'] : 0),
       'update_time' => time()
     ];
     $result = Db::name('dev_navigation')->where('id', $post['id'])->update($updateData);
@@ -284,6 +300,32 @@ class MenuDecorateLogic{
         'msg' => '编辑失败'
       ];
     }
+  }
+
+  /**
+   * 底部导航 - 图标地址去掉域名前缀，避免保存绝对地址
+   */
+  public static function normalizeIconPath($path)
+  {
+    $path = trim($path);
+    if (preg_match('#^https?://[^/]+(/.*)$#i', $path, $matches)) {
+      return $matches[1];
+    }
+    return $path;
+  }
+
+  /**
+   * 底部导航 - 可选跳转页面
+   */
+  public static function navigationLinkOptions()
+  {
+    return [
+      ['name' => '首页',   'link' => '/pages/index/index'],
+      ['name' => '云逛街', 'link' => '/pages/cloud_shop/cloud_shop'],
+      ['name' => '分类',   'link' => '/pages/sort/sort'],
+      ['name' => '购物车', 'link' => '/pages/shop_cart/shop_cart'],
+      ['name' => '我的',   'link' => '/pages/user/user'],
+    ];
   }
 
   /**

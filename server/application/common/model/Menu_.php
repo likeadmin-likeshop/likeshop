@@ -35,6 +35,7 @@ class Menu_{
     const index_luckdraw            = 12;
     const index_bargain             = 13;
     const index_live_room           = 14;
+    const index_cloud_shop          = 15;
     /*
      * 个人中心菜单
      */
@@ -159,6 +160,13 @@ class Menu_{
             self::index_live_room           => [
                 'name'          => '商城直播',
                 'link'          => '/bundle/pages/live_broadcast/live_broadcast',
+                'is_tab'        => 0,
+                'link_type'     => 1,
+                'menu_type'     => 1,
+            ],
+            self::index_cloud_shop          => [
+                'name'          => '云逛街',
+                'link'          => '/pages/cloud_shop/cloud_shop',
                 'is_tab'        => 0,
                 'link_type'     => 1,
                 'menu_type'     => 1,

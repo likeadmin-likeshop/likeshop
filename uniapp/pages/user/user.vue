@@ -189,6 +189,8 @@
             </view>
         </view>
         <recommend />
+
+        <custom-tabbar />
     </view>
 </template>
 

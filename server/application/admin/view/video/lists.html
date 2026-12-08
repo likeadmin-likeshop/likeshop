@@ -1,0 +1,290 @@
+{layout name="layout1" /}
+<style>
+    .cm-wrap { padding: 14px 14px 0; }
+    .cm-card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, .04); }
+    .cm-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 26px 16px; }
+    .cm-header .cm-title { font-size: 16px; font-weight: 600; color: #303133; display: inline-block; }
+    .cm-header .cm-desc { font-size: 12px; color: #909399; margin-left: 10px; }
+    .cm-new-btn { display: inline-block; height: 34px; line-height: 34px; padding: 0 18px; border-radius: 4px;
+        background: #2b6cf6; color: #fff; font-size: 13px; text-decoration: none; }
+    .cm-new-btn:hover { color: #fff; background: #1f5be0; }
+
+    .cm-body { padding: 0 26px 24px; }
+
+    .cm-stats { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .cm-stat { flex: 1; min-width: 180px; border: 1px solid #f0f2f5; border-radius: 6px; padding: 14px 18px; background: #fcfcfd; }
+    .cm-stat .label { font-size: 12px; color: #909399; margin-bottom: 8px; }
+    .cm-stat .value { font-size: 22px; color: #303133; font-weight: 600; line-height: 26px; }
+
+    .cm-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .cm-tabs { display: inline-flex; background: #f4f5f7; border-radius: 6px; padding: 3px; }
+    .cm-tab { padding: 7px 16px; font-size: 13px; color: #606266; border-radius: 5px; cursor: pointer; }
+    .cm-tab.active { background: #fff; color: #2b6cf6; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+    .cm-filters { display: flex; align-items: center; gap: 10px; }
+    .cm-filters select { height: 34px; line-height: 34px; border: 1px solid #dcdfe6; border-radius: 4px;
+        padding: 0 30px 0 10px; font-size: 13px; color: #606266; background: #fff; outline: none; appearance: none;
+        background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23c0c4cc'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 10px center; }
+    .cm-filters input { height: 34px; line-height: 34px; border: 1px solid #dcdfe6; border-radius: 4px;
+        padding: 0 12px; font-size: 13px; width: 190px; box-sizing: border-box; outline: none; }
+    .cm-filters .cm-search { height: 34px; line-height: 34px; padding: 0 20px; border-radius: 4px;
+        background: #2b6cf6; color: #fff; font-size: 13px; border: none; cursor: pointer; }
+
+    .cm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; min-height: 120px; }
+    .cm-item { border: 1px solid #ebeef5; border-radius: 8px; overflow: hidden; background: #fff; transition: box-shadow .2s; }
+    .cm-item:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .08); }
+    .cm-cover { position: relative; padding-top: 125%; background: #f5f6f8; }
+    .cm-cover img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cm-cover .cm-noimg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex;
+        align-items: center; justify-content: center; color: #c0c4cc; font-size: 24px; }
+    .cm-cover .cm-type { position: absolute; left: 8px; top: 8px; padding: 1px 7px; border-radius: 3px;
+        background: rgba(0, 0, 0, .55); color: #fff; font-size: 11px; line-height: 18px; }
+    .cm-cover .cm-imgs { position: absolute; right: 8px; top: 8px; padding: 1px 6px; border-radius: 3px;
+        background: rgba(0, 0, 0, .45); color: #fff; font-size: 11px; line-height: 18px; }
+    .cm-cover .cm-imgs i { font-size: 11px; margin-right: 2px; }
+    .cm-cover .cm-play { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px;
+        border-radius: 50%; background: rgba(0, 0, 0, .35); color: #fff; text-align: center; line-height: 42px; font-size: 20px; }
+
+    .cm-info { padding: 10px 12px 8px; }
+    .cm-info .title { font-size: 13px; color: #303133; line-height: 19px; height: 38px; overflow: hidden; font-weight: 500;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
+    .cm-goods { display: flex; align-items: center; margin-top: 6px; font-size: 12px; color: #909399; }
+    .cm-goods img { width: 16px; height: 16px; border-radius: 2px; object-fit: cover; margin-right: 5px; flex: 0 0 16px; }
+    .cm-goods span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cm-meta { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; color: #a8abb2; }
+    .cm-meta .time { margin-left: auto; color: #a8abb2; }
+
+    .cm-footer { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;
+        border-top: 1px solid #f2f3f5; }
+    .cm-status { font-size: 12px; padding: 1px 7px; border-radius: 3px; line-height: 18px; }
+    .cm-status.on { color: #52c41a; background: #f0f9eb; }
+    .cm-status.off { color: #909399; background: #f4f4f5; }
+    .cm-actions a { font-size: 12px; margin-left: 10px; text-decoration: none; cursor: pointer; }
+    .cm-actions .status-act { color: #2b6cf6; }
+    .cm-actions .del-act { color: #f5222d; }
+
+    .cm-empty { padding: 60px 0; text-align: center; color: #909399; font-size: 13px; grid-column: 1 / -1; }
+    .cm-pager { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+    .cm-pager .total { font-size: 12px; color: #909399; }
+    #cmPagination { text-align: right; }
+</style>
+
+<div class="cm-wrap">
+    <div class="cm-card">
+        <div class="cm-header">
+            <div>
+                <span class="cm-title">云逛街内容</span>
+                <span class="cm-desc">查看已发布内容，支持上下架与删除</span>
+            </div>
+            <a class="cm-new-btn" href="/admin/video/publish">+ 发布内容</a>
+        </div>
+
+        <div class="cm-body">
+            <div class="cm-stats">
+                <div class="cm-stat"><div class="label">内容总数</div><div class="value" id="statTotal">0</div></div>
+                <div class="cm-stat"><div class="label">已上架</div><div class="value" id="statOn">0</div></div>
+                <div class="cm-stat"><div class="label">累计播放</div><div class="value" id="statView">0</div></div>
+                <div class="cm-stat"><div class="label">累计点赞</div><div class="value" id="statLike">0</div></div>
+            </div>
+
+            <div class="cm-toolbar">
+                <div class="cm-tabs" id="cmTabs">
+                    <div class="cm-tab active" data-type="">全部</div>
+                    <div class="cm-tab" data-type="1"><i class="layui-icon layui-icon-play"></i> 逛店视频</div>
+                    <div class="cm-tab" data-type="2"><i class="layui-icon layui-icon-picture"></i> 图文种草</div>
+                </div>
+                <div class="cm-filters">
+                    <select id="statusFilter">
+                        <option value="">上下架状态</option>
+                        <option value="1">已上架</option>
+                        <option value="0">已下架</option>
+                    </select>
+                    <input type="text" id="titleFilter" placeholder="搜索标题" autocomplete="off">
+                    <button class="cm-search" id="searchBtn">搜索</button>
+                </div>
+            </div>
+
+            <div class="cm-grid" id="cmGrid"></div>
+            <div class="cm-pager">
+                <span class="total">共 <em id="pagerTotal">0</em> 条</span>
+                <div id="cmPagination"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+layui.config({
+    version: "{$front_version}",
+    base: '/static/plug/layui-admin/dist/layuiadmin/'
+}).extend({
+    index: 'lib/index'
+}).use(['index', 'layer', 'laypage', 'like'], function () {
+    var $ = layui.$,
+        layer = layui.layer,
+        laypage = layui.laypage;
+
+    var state = {page: 1, limit: 12, type: '', status: '', title: ''};
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/[&<>"']/g, function (s) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[s];
+        });
+    }
+
+    function num(v) {
+        return parseInt(v || 0);
+    }
+
+    function renderStatistics(st) {
+        st = st || {};
+        $('#statTotal').text(num(st.total));
+        $('#statOn').text(num(st.on));
+        $('#statView').text(num(st.view));
+        $('#statLike').text(num(st.like));
+    }
+
+    function renderList(data) {
+        var list = data.list || [];
+        renderStatistics(data.statistics);
+
+        if (!list.length) {
+            $('#cmGrid').html('<div class="cm-empty">暂无内容，点击右上角「发布内容」创建吧</div>');
+        } else {
+            var html = '';
+            list.forEach(function (item) {
+                var cover = item.cover_image
+                    ? '<img src="' + item.cover_image + '" onerror="this.style.display=\'none\'">'
+                    : '<div class="cm-noimg"><i class="layui-icon layui-icon-picture"></i></div>';
+                var playIcon = item.type == 1 ? '<div class="cm-play"><i class="layui-icon layui-icon-play"></i></div>' : '';
+                var imgBadge = (item.type == 2 && item.images_count > 0)
+                    ? '<span class="cm-imgs"><i class="layui-icon layui-icon-picture"></i>' + item.images_count + '</span>'
+                    : '';
+                var goods = item.goods_name
+                    ? '<div class="cm-goods">'
+                        + (item.goods_image ? '<img src="' + item.goods_image + '">' : '<i class="layui-icon layui-icon-template-1" style="font-size:14px;margin-right:5px;"></i>')
+                        + '<span title="' + escapeHtml(item.goods_name) + '">' + escapeHtml(item.goods_name) + '</span>'
+                      + '</div>'
+                    : '<div class="cm-goods"><span>未关联商品</span></div>';
+                var statusClass = item.status == 1 ? 'on' : 'off';
+                var statusAct = item.status == 1 ? '下架' : '上架';
+
+                html += '<div class="cm-item" data-id="' + item.id + '">'
+                    + '<div class="cm-cover">' + cover
+                        + '<span class="cm-type">' + escapeHtml(item.type_text) + '</span>'
+                        + imgBadge + playIcon
+                    + '</div>'
+                    + '<div class="cm-info">'
+                        + '<div class="title" title="' + escapeHtml(item.title) + '">' + escapeHtml(item.title) + '</div>'
+                        + goods
+                        + '<div class="cm-meta">'
+                            + '<span><i class="layui-icon layui-icon-eye"></i> ' + num(item.view_count) + '</span>'
+                            + '<span><i class="layui-icon layui-icon-praise"></i> ' + num(item.like_count) + '</span>'
+                            + '<span class="time">' + escapeHtml(item.create_time) + '</span>'
+                        + '</div>'
+                    + '</div>'
+                    + '<div class="cm-footer">'
+                        + '<span class="cm-status ' + statusClass + '">' + escapeHtml(item.status_text) + '</span>'
+                        + '<div class="cm-actions">'
+                            + '<a class="status-act" data-act="status" data-id="' + item.id + '">' + statusAct + '</a>'
+                            + '<a class="del-act" data-act="del" data-id="' + item.id + '">删除</a>'
+                        + '</div>'
+                    + '</div>'
+                + '</div>';
+            });
+            $('#cmGrid').html(html);
+        }
+
+        $('#pagerTotal').text(num(data.count));
+        laypage.render({
+            elem: 'cmPagination',
+            count: num(data.count),
+            curr: state.page,
+            limit: state.limit,
+            limits: false,
+            layout: ['prev', 'page', 'next'],
+            theme: '#2b6cf6',
+            jump: function (obj, first) {
+                if (!first) {
+                    state.page = obj.curr;
+                    loadList();
+                }
+            }
+        });
+    }
+
+    function loadList() {
+        $.get("/admin/video/lists", {
+            page: state.page,
+            limit: state.limit,
+            type: state.type,
+            status: state.status,
+            title: state.title
+        }, function (res) {
+            if (res.code == 1) {
+                renderList(res.data);
+            } else {
+                layer.msg(res.msg || '加载失败', {icon: 2});
+            }
+        });
+    }
+
+    // 类型切换
+    $('#cmTabs').on('click', '.cm-tab', function () {
+        $('#cmTabs .cm-tab').removeClass('active');
+        $(this).addClass('active');
+        state.type = $(this).data('type');
+        state.page = 1;
+        loadList();
+    });
+
+    // 搜索
+    $('#searchBtn').on('click', function () {
+        state.status = $('#statusFilter').val();
+        state.title = $('#titleFilter').val().trim();
+        state.page = 1;
+        loadList();
+    });
+    $('#titleFilter').on('keydown', function (e) {
+        if (e.keyCode === 13) {
+            $('#searchBtn').trigger('click');
+        }
+    });
+    $('#statusFilter').on('change', function () {
+        state.status = $(this).val();
+        state.page = 1;
+        loadList();
+    });
+
+    // 上下架 / 删除
+    $('#cmGrid').on('click', '[data-act]', function () {
+        var id = $(this).data('id');
+        var act = $(this).data('act');
+        if (act === 'status') {
+            $.post("/admin/video/changeStatus", {id: id}, function (res) {
+                if (res.code == 1) {
+                    layer.msg('操作成功', {icon: 1});
+                    loadList();
+                } else {
+                    layer.msg(res.msg || '操作失败', {icon: 2});
+                }
+            });
+        } else if (act === 'del') {
+            layer.confirm('确定删除该内容？删除后用户端将不再展示', {icon: 3, title: '提示'}, function (index) {
+                $.post("/admin/video/del", {id: id}, function (res) {
+                    if (res.code == 1) {
+                        layer.msg('删除成功', {icon: 1});
+                        loadList();
+                    } else {
+                        layer.msg(res.msg || '删除失败', {icon: 2});
+                    }
+                });
+                layer.close(index);
+            });
+        }
+    });
+
+    loadList();
+});
+</script>

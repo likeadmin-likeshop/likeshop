@@ -696,19 +696,21 @@ DROP TABLE IF EXISTS `ls_dev_navigation`;
 CREATE TABLE `ls_dev_navigation`  (
   `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '导航名称',
+  `link` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '跳转页面路径',
   `selected_icon` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '选中图标',
   `un_selected_icon` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '未选中图标',
+  `sort` int(11) NOT NULL DEFAULT 0 COMMENT '排序（越大越靠前）',
   `create_time` int(11) NOT NULL COMMENT '创建时间',
   `update_time` int(11) NULL DEFAULT NULL,
   `del` tinyint(1) NULL DEFAULT NULL COMMENT '删除标识[0-未删除 1-已删除]',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '底部导航配置表';
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '底部导航配置表';
 
 -- ----------------------------
 -- Records of ls_dev_navigation
 -- ----------------------------
 BEGIN;
-INSERT INTO `ls_dev_navigation` VALUES (2, '我的', '/static/common/image/default/icon_tab_my_s.png', '/static/common/image/default/icon_tab_my.png', 1619081253, 1619164435, 0), (3, '购物车', '/static/common/image/default/icon_tab_shoppingCar.png', '/static/common/image/default/icon_tab_shopcart.png', 1619164216, 1619164435, 0), (4, '分类', '/static/common/image/default/icon_tab_sort_s.png', '/static/common/image/default/icon_tab_sort.png', 1619164232, 1619164515, 0), (5, '首页', '/static/common/image/default/icon_tab_home_s.png', '/static/common/image/default/icon_tab_home.png', 1619164343, 1619751740, 0);
+INSERT INTO `ls_dev_navigation` VALUES (2, '我的', '/pages/user/user', '/static/common/image/default/icon_tab_my_s.png', '/static/common/image/default/icon_tab_my.png', 20, 1619081253, 1619164435, 0), (3, '购物车', '/pages/shop_cart/shop_cart', '/static/common/image/default/icon_tab_shoppingCar.png', '/static/common/image/default/icon_tab_shopcart.png', 30, 1619164216, 1619164435, 0), (4, '分类', '/pages/sort/sort', '/static/common/image/default/icon_tab_sort_s.png', '/static/common/image/default/icon_tab_sort.png', 40, 1619164232, 1619164515, 0), (5, '首页', '/pages/index/index', '/static/common/image/default/icon_tab_home_s.png', '/static/common/image/default/icon_tab_home.png', 50, 1619164343, 1619751740, 0), (6, '云逛街', '/pages/cloud_shop/cloud_shop', '/static/common/image/default/icon_tab_cloud_shop_s.png', '/static/common/image/default/icon_tab_cloud_shop.png', 45, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0);
 COMMIT;
 
 -- ----------------------------
@@ -1301,6 +1303,7 @@ CREATE TABLE `ls_goods_collect`  (
   `user_id` int(11) NOT NULL COMMENT '用户id',
   `goods_id` int(11) NOT NULL COMMENT '产品id',
   `create_time` int(11) NOT NULL COMMENT '创建时间',
+  `source` tinyint(1) NOT NULL DEFAULT 0 COMMENT '收藏来源：0-手动收藏；1-云逛街点赞自动收藏',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '商品收藏表';
 
@@ -1598,7 +1601,7 @@ CREATE TABLE `ls_menu_decorate`  (
 -- Records of ls_menu_decorate
 -- ----------------------------
 BEGIN;
-INSERT INTO `ls_menu_decorate` VALUES (107, '拼团活动', 1, '/images/menu/goods_combination.png', 1, '2', 9, 0, 1607568181, 1614234896, 0), (108, '热销榜单', 1, '/images/menu/hot_list.png', 1, '3', 8, 1, 1607568204, 1614246273, 0), (109, '领券中心', 1, '/images/menu/coupon_center.png', 1, '4', 7, 1, 1607568224, 1614234894, 0), (110, '积分签到', 1, '/images/menu/sign_up.png', 1, '5', 6, 1, 1607568273, 1614234881, 0), (111, '会员中心', 1, '/images/menu/user_vip.png', 1, '6', 5, 1, 1607568298, 1614234623, 0), (112, '我的收藏', 1, '/images/menu/user_collection.png', 1, '7', 4, 1, 1607568323, 1614234624, 0), (113, '商城资讯', 1, '/images/menu/news_center.png', 1, '8', 3, 1, 1607568348, 1614234625, 0), (114, '帮助中心', 1, '/images/menu/news_center1.png', 1, '9', 2, 1, 1607568367, 1614234627, 0), (115, '我的钱包', 2, '/images/menu/centre_user_wallet.png', 1, '10', 10, 1, 1607568422, 1607568422, 0), (116, '分销推广', 2, '/images/menu/centre_user_promote.png', 1, '11', 9, 1, 1607568455, 1612707471, 0), (117, '我的优惠券', 2, '/images/menu/centre_user_coupon.png', 1, '12', 8, 1, 1607568476, 1607568476, 0), (118, '等级服务', 2, '/images/menu/centre_user_vip.png', 1, '13', 7, 1, 1607568509, 1607568509, 0), (119, '我的收藏', 2, '/images/menu/centre_user_collection.png', 1, '16', 6, 1, 1607568546, 1607568546, 0), (120, '收货地址', 2, '/images/menu/centre_user_address.png', 1, '15', 5, 1, 1607568575, 1607568575, 0), (121, '帮助中心', 2, '/images/menu/centre_news_center.png', 1, '14', 4, 1, 1607568784, 1614251037, 0), (123, '限时秒杀', 1, '/images/menu/goods_seckill.png', 1, '1', 10, 1, 1607568882, 1614245540, 0), (142, '我的拼团', 2, '/images/menu/centre_team.png', 1, '18', 3, 1, 1614326692, 1614326838, 0), (143, '联系客服', 2, '/images/menu/centre_contact_offical.png', 1, '17', 2, 1, 1614326748, 1614330145, 0), (144, '砍价活动', 1, '/images/menu/bargain.png', 1, '13', 50, 1, 1614583931, 1614584541, 0), (145, '砍价记录', 2, '/images/menu/centre_bargain_record.png', 1, '19', 0, 1, 1614657593, 1615530292, 0), (146, '积分抽奖', 1, 'images/menu/luckly_wheel.png', 1, '12', 0, 1, 1615530029, 1615530029, 0), (149, '核销订单', 2, '/images/menu/check_order.png', 1, '20', 0, 1, 1629357185, 1629357185, 0);
+INSERT INTO `ls_menu_decorate` VALUES (107, '拼团活动', 1, '/images/menu/goods_combination.png', 1, '2', 9, 0, 1607568181, 1614234896, 0), (108, '热销榜单', 1, '/images/menu/hot_list.png', 1, '3', 8, 1, 1607568204, 1614246273, 0), (109, '领券中心', 1, '/images/menu/coupon_center.png', 1, '4', 7, 1, 1607568224, 1614234894, 0), (110, '积分签到', 1, '/images/menu/sign_up.png', 1, '5', 6, 1, 1607568273, 1614234881, 0), (111, '会员中心', 1, '/images/menu/user_vip.png', 1, '6', 5, 1, 1607568298, 1614234623, 0), (112, '我的收藏', 1, '/images/menu/user_collection.png', 1, '7', 4, 1, 1607568323, 1614234624, 0), (113, '商城资讯', 1, '/images/menu/news_center.png', 1, '8', 3, 1, 1607568348, 1614234625, 0), (114, '帮助中心', 1, '/images/menu/news_center1.png', 1, '9', 2, 1, 1607568367, 1614234627, 0), (115, '我的钱包', 2, '/images/menu/centre_user_wallet.png', 1, '10', 10, 1, 1607568422, 1607568422, 0), (116, '分销推广', 2, '/images/menu/centre_user_promote.png', 1, '11', 9, 1, 1607568455, 1612707471, 0), (117, '我的优惠券', 2, '/images/menu/centre_user_coupon.png', 1, '12', 8, 1, 1607568476, 1607568476, 0), (118, '等级服务', 2, '/images/menu/centre_user_vip.png', 1, '13', 7, 1, 1607568509, 1607568509, 0), (119, '我的收藏', 2, '/images/menu/centre_user_collection.png', 1, '16', 6, 1, 1607568546, 1607568546, 0), (120, '收货地址', 2, '/images/menu/centre_user_address.png', 1, '15', 5, 1, 1607568575, 1607568575, 0), (121, '帮助中心', 2, '/images/menu/centre_news_center.png', 1, '14', 4, 1, 1607568784, 1614251037, 0), (123, '限时秒杀', 1, '/images/menu/goods_seckill.png', 1, '1', 10, 1, 1607568882, 1614245540, 0), (142, '我的拼团', 2, '/images/menu/centre_team.png', 1, '18', 3, 1, 1614326692, 1614326838, 0), (143, '联系客服', 2, '/images/menu/centre_contact_offical.png', 1, '17', 2, 1, 1614326748, 1614330145, 0), (144, '砍价活动', 1, '/images/menu/bargain.png', 1, '13', 50, 1, 1614583931, 1614584541, 0), (145, '砍价记录', 2, '/images/menu/centre_bargain_record.png', 1, '19', 0, 1, 1614657593, 1615530292, 0), (146, '积分抽奖', 1, 'images/menu/luckly_wheel.png', 1, '12', 0, 1, 1615530029, 1615530029, 0), (149, '核销订单', 2, '/images/menu/check_order.png', 1, '20', 0, 1, 1629357185, 1629357185, 0), (150, '云逛街', 1, '/images/menu/hot_list.png', 1, '15', 0, 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0);
 COMMIT;
 
 -- ----------------------------
@@ -2648,14 +2651,8 @@ CREATE TABLE `ls_withdraw_apply`  (
 BEGIN;
 COMMIT;
 
-SET FOREIGN_KEY_CHECKS = 1;
-
-INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
-SELECT 'map', 'map_type', '1', UNIX_TIMESTAMP() FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'map' AND `name` = 'map_type');
-
 -- =============================================================
--- B2C 移植功能安装补充：订单发票 + 邮件配置（与 server/upgrade/b2c_invoice_cloudmall_sign.sql 保持同步）
+-- B2C 移植功能安装补充（与 server/upgrade/b2c_*.sql 保持同步）
 -- 说明：本段会被安装器按 ";\n" 拆分执行，请保持每条语句独立、行首不要放注释
 -- =============================================================
 SET NAMES utf8mb4;
@@ -2689,10 +2686,49 @@ CREATE TABLE IF NOT EXISTS `ls_order_invoice` (
   INDEX `idx_status`(`status`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='订单发票申请表';
 
+CREATE TABLE IF NOT EXISTS `ls_mall_video` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `shop_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '商家id(B2C单商户固定为0)',
+  `type` tinyint(1) NOT NULL DEFAULT 1 COMMENT '内容类型 1视频 2图文',
+  `title` varchar(100) NOT NULL DEFAULT '' COMMENT '标题',
+  `content` varchar(500) NOT NULL DEFAULT '' COMMENT '图文正文(选填)',
+  `video_url` varchar(500) NOT NULL DEFAULT '' COMMENT '视频地址',
+  `cover_image` varchar(500) NOT NULL DEFAULT '' COMMENT '封面图',
+  `images` text NULL COMMENT '图文图片(JSON数组,最多9张)',
+  `product_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '关联商品id(0不关联)',
+  `view_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '播放次数',
+  `like_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '点赞数',
+  `sort` int(10) NOT NULL DEFAULT 0 COMMENT '排序(越大越前)',
+  `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '0下架 1上架',
+  `audit_status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '0待审核 1已通过 2已拒绝',
+  `audit_remark` varchar(255) NOT NULL DEFAULT '' COMMENT '审核备注/拒绝原因',
+  `create_time` int(10) NULL DEFAULT NULL COMMENT '创建时间',
+  `update_time` int(10) NULL DEFAULT NULL COMMENT '更新时间',
+  `delete_time` int(10) NOT NULL DEFAULT 0 COMMENT '删除时间(0未删除)',
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_shop` (`shop_id`,`status`) USING BTREE,
+  KEY `idx_status_audit` (`status`,`audit_status`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云逛街内容表';
+
+CREATE TABLE IF NOT EXISTS `ls_mall_video_like` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `video_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '内容id',
+  `user_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '用户id',
+  `create_time` int(10) UNSIGNED NULL DEFAULT NULL COMMENT '点赞时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_user_video` (`user_id`,`video_id`) USING BTREE,
+  KEY `idx_video` (`video_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云逛街点赞记录表';
+
+INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
+SELECT 'map', 'map_type', '1', UNIX_TIMESTAMP() FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'map' AND `name` = 'map_type');
+
 SET @order_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '订单' AND `pid` = 0 AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 37);
 
 SET @shop_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '商城设置' AND `pid` = 0 AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 56);
 
+SET @market_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '营销' AND `pid` = 0 AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 39);
 
 INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
 SELECT 1, 0, @order_parent_id, '订单发票', '', 'order_invoice/lists', 49, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
@@ -2737,3 +2773,56 @@ WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mail_setting/save' 
 INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
 SELECT 2, 0, @mail_menu_id, '测试发送', '', 'mail_setting/test', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mail_setting/test' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @market_parent_id, '云逛街', '', '', 60, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `name` = '云逛街' AND `pid` = @market_parent_id AND `del` = 0);
+
+SET @cloud_id = (SELECT `id` FROM `ls_dev_auth` WHERE `name` = '云逛街' AND `pid` = @market_parent_id AND `del` = 0 ORDER BY `id` ASC LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @cloud_id, '发布内容', '', 'video/publish', 60, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/publish' AND `type` = 1 AND `del` = 0);
+
+SET @publish_menu_id = (SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'video/publish' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @cloud_id, '云逛街内容', '', 'video/lists', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/lists' AND `type` = 1 AND `del` = 0);
+
+SET @content_menu_id = (SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'video/lists' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @publish_menu_id, '发布内容', '', 'video/publish', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/publish' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '查看内容列表', '', 'video/lists', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/lists' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '上下架', '', 'video/changeStatus', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/changeStatus' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '删除', '', 'video/del', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/del' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '搜索商品', '', 'video/goodsSearch', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/goodsSearch' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '编辑内容', '', 'video/add', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/add' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '保存编辑', '', 'video/edit', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/edit' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @content_menu_id, '审核内容', '', 'video/audit', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/audit' AND `type` = 2 AND `del` = 0);
+
+
+SET FOREIGN_KEY_CHECKS = 1;

@@ -46,15 +46,22 @@ class CollectLogic{
 
     }
     public static function handleCollectGoods($post,$user_id){
+        $where = ['user_id' => $user_id, 'goods_id' => $post['goods_id']];
         if($post['is_collect']==1){
+            $collect = Db::name('goods_collect')->where($where)->find();
+            if ($collect) {
+                // 云逛街自动收藏后，用户再次手动收藏时转为手动来源，取消点赞不再误删。
+                return Db::name('goods_collect')->where($where)->update(['source' => 0]);
+            }
             $data =[
                 'user_id'=>$user_id,
                 'goods_id'=>$post['goods_id'],
+                'source'=>0,
                 'create_time'=>time(),
             ];
             return Db::name('goods_collect')->insert($data);
         }
-        return Db::name('goods_collect')->where(['goods_id'=>$post['goods_id']])->delete();
+        return Db::name('goods_collect')->where($where)->delete();
 
     }
 }

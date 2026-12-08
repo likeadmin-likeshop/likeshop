@@ -1,0 +1,437 @@
+{layout name="layout1" /}
+<style>
+    .cm-wrap { padding: 14px 14px 0; }
+    .cm-card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, .04); }
+    .cm-header { padding: 22px 30px 18px; border-bottom: 1px solid #ebeef5; }
+    .cm-header .cm-title { display: inline-block; font-size: 16px; font-weight: 600; color: #303133; margin: 0; }
+    .cm-header .cm-desc { display: inline-block; font-size: 12px; color: #909399; margin-left: 12px; }
+    .cm-body { padding: 24px 30px 34px; max-width: 920px; }
+
+    .cm-tabs { display: inline-flex; background: #f4f5f7; border-radius: 6px; padding: 3px; margin-bottom: 26px; }
+    .cm-tab { padding: 8px 20px; font-size: 13px; color: #606266; border-radius: 5px; cursor: pointer; line-height: 18px; }
+    .cm-tab i { font-size: 14px; margin-right: 5px; }
+    .cm-tab.active { background: #fff; color: #2b6cf6; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+
+    .cm-row { display: flex; align-items: flex-start; margin-bottom: 24px; }
+    .cm-label { flex: 0 0 108px; width: 108px; font-size: 14px; color: #606266; line-height: 34px; }
+    .cm-label .req { color: #f56c6c; margin-right: 3px; }
+    .cm-field { flex: 1; min-width: 0; }
+
+    .cm-upload-box { width: 180px; height: 180px; border: 1px dashed #dcdfe6; border-radius: 6px; background: #fafafa;
+        display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer;
+        position: relative; overflow: hidden; color: #909399; transition: border-color .2s; }
+    .cm-upload-box:hover { border-color: #2b6cf6; }
+    .cm-upload-box .layui-icon { font-size: 26px; color: #c0c4cc; }
+    .cm-upload-box p { margin: 8px 0 0; font-size: 13px; color: #909399; }
+    .cm-upload-box.has-file { border-style: solid; background: #fff; }
+    .cm-upload-box img, .cm-upload-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cm-upload-box .cm-remove { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; line-height: 20px;
+        text-align: center; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-size: 14px; z-index: 3; }
+    .cm-hint { font-size: 12px; color: #909399; margin-top: 10px; }
+
+    .cm-input { height: 38px; line-height: 38px; border: 1px solid #dcdfe6; border-radius: 4px; padding: 0 12px;
+        font-size: 13px; color: #303133; width: 100%; box-sizing: border-box; outline: none; }
+    .cm-input:focus { border-color: #2b6cf6; }
+    .cm-input-wrap { position: relative; width: 100%; max-width: 560px; }
+    .cm-input-wrap .cm-counter { position: absolute; right: 12px; top: 0; line-height: 38px; font-size: 12px; color: #c0c4cc; }
+
+    .cm-goods-dd { position: absolute; left: 0; right: 0; top: 42px; background: #fff; border: 1px solid #ebeef5;
+        border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .1); z-index: 20; max-height: 320px; overflow-y: auto; display: none; }
+    .cm-goods-dd .cm-dd-empty { padding: 18px 12px; text-align: center; color: #909399; font-size: 12px; }
+    .cm-goods-item { display: flex; align-items: center; padding: 8px 12px; cursor: pointer; }
+    .cm-goods-item:hover { background: #f5f8ff; }
+    .cm-goods-item img { width: 36px; height: 36px; border-radius: 4px; object-fit: cover; margin-right: 10px; flex: 0 0 36px; }
+    .cm-goods-item .name { flex: 1; font-size: 13px; color: #303133; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cm-goods-item .price { font-size: 12px; color: #f56c6c; margin-left: 10px; }
+    .cm-goods-selected { display: none; align-items: center; border: 1px solid #e4e7ed; border-radius: 4px;
+        padding: 8px 12px; background: #fafafa; max-width: 560px; }
+    .cm-goods-selected img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; margin-right: 10px; }
+    .cm-goods-selected .name { flex: 1; font-size: 13px; color: #303133; }
+    .cm-goods-selected .cm-goods-clear { font-size: 12px; color: #2b6cf6; cursor: pointer; }
+
+    .cm-images { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cm-images .cm-img-item { width: 120px; height: 120px; border-radius: 6px; overflow: hidden; position: relative; border: 1px solid #ebeef5; }
+    .cm-images .cm-img-item img { width: 100%; height: 100%; object-fit: cover; }
+    .cm-images .cm-img-item .cm-remove { position: absolute; right: 4px; top: 4px; width: 20px; height: 20px;
+        line-height: 18px; text-align: center; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; }
+    .cm-images .cm-img-item .cm-first { position: absolute; left: 0; bottom: 0; padding: 1px 6px; font-size: 11px;
+        color: #fff; background: rgba(43, 108, 246, .85); }
+    .cm-add-img { width: 120px; height: 120px; border: 1px dashed #dcdfe6; border-radius: 6px; background: #fafafa;
+        display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; color: #909399; }
+    .cm-add-img .layui-icon { font-size: 22px; color: #c0c4cc; }
+    .cm-add-img p { margin: 6px 0 0; font-size: 12px; }
+
+    .cm-actions { margin-top: 6px; }
+    .cm-btn-primary { display: inline-block; height: 38px; line-height: 38px; padding: 0 26px; border-radius: 4px;
+        background: #2b6cf6; color: #fff; font-size: 14px; border: none; cursor: pointer; }
+    .cm-btn-primary:hover { background: #1f5be0; }
+    .cm-btn-plain { display: inline-block; height: 36px; line-height: 34px; padding: 0 24px; margin-left: 12px;
+        border-radius: 4px; border: 1px solid #dcdfe6; color: #606266; font-size: 14px; background: #fff;
+        cursor: pointer; text-decoration: none; }
+    .cm-btn-plain:hover { color: #2b6cf6; border-color: #2b6cf6; }
+</style>
+
+<div class="cm-wrap">
+    <div class="cm-card">
+        <div class="cm-header">
+            <h2 class="cm-title">发布内容</h2>
+            <span class="cm-desc">发布后立即出现在用户端「云逛街」，可随时下架或删除</span>
+        </div>
+        <div class="cm-body">
+            <form class="layui-form" lay-filter="publishForm">
+                <input type="hidden" name="type" id="type" value="1">
+                <input type="hidden" name="product_id" id="product_id" value="0">
+
+                <div class="cm-tabs" id="cmTabs">
+                    <div class="cm-tab active" data-type="1"><i class="layui-icon layui-icon-play"></i>逛店视频</div>
+                    <div class="cm-tab" data-type="2"><i class="layui-icon layui-icon-picture"></i>图文种草</div>
+                </div>
+
+                <!-- 视频 -->
+                <div class="cm-row" id="videoRow">
+                    <div class="cm-label"><span class="req">*</span>逛店视频</div>
+                    <div class="cm-field">
+                        <div class="cm-upload-box" id="videoPick">
+                            <i class="layui-icon layui-icon-add-1"></i>
+                            <p>上传视频</p>
+                        </div>
+                        <input type="hidden" name="video_url" id="video_url" value="">
+                        <div class="cm-hint">建议 15-60 秒，竖屏 9:16 拍摄，首帧即是封面更抓人</div>
+                    </div>
+                </div>
+
+                <!-- 图文图片 -->
+                <div class="cm-row" id="imagesRow" style="display:none;">
+                    <div class="cm-label"><span class="req">*</span>图文图片</div>
+                    <div class="cm-field">
+                        <div class="cm-images" id="imagesWrap">
+                            <div class="cm-add-img" id="imagesPick">
+                                <i class="layui-icon layui-icon-add-1"></i>
+                                <p>上传图片</p>
+                            </div>
+                        </div>
+                        <div class="cm-hint">最多 9 张，第一张自动作为封面</div>
+                    </div>
+                </div>
+
+                <!-- 封面 -->
+                <div class="cm-row">
+                    <div class="cm-label" id="coverLabel">视频封面</div>
+                    <div class="cm-field">
+                        <div class="cm-upload-box" id="coverPick">
+                            <i class="layui-icon layui-icon-add-1"></i>
+                            <p>上传封面</p>
+                        </div>
+                        <input type="hidden" name="cover_image" id="cover_image" value="">
+                        <div class="cm-hint">不传封面时自动使用关联商品的主图</div>
+                    </div>
+                </div>
+
+                <!-- 简介 -->
+                <div class="cm-row">
+                    <div class="cm-label">视频简介</div>
+                    <div class="cm-field">
+                        <div class="cm-input-wrap">
+                            <input type="text" name="title" id="title" class="cm-input" maxlength="30"
+                                   placeholder="一句话介绍这件商品，最多30字" autocomplete="off" style="padding-right:56px;">
+                            <span class="cm-counter"><em id="titleCount">0</em>/30</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 关联商品 -->
+                <div class="cm-row">
+                    <div class="cm-label"><span class="req">*</span>关联商品</div>
+                    <div class="cm-field">
+                        <div class="cm-input-wrap">
+                            <input type="text" id="goodsKeyword" class="cm-input" autocomplete="off"
+                                   placeholder="输入商品名称搜索在售商品">
+                            <div class="cm-goods-dd" id="goodsDropdown"></div>
+                        </div>
+                        <div class="cm-goods-selected" id="goodsSelected">
+                            <img id="goodsImg" src="">
+                            <span class="name" id="goodsName"></span>
+                            <span class="cm-goods-clear" id="goodsClear">清除</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cm-row">
+                    <div class="cm-label"></div>
+                    <div class="cm-field cm-actions">
+                        <button type="button" class="cm-btn-primary" id="submitBtn">发布视频</button>
+                        <a class="cm-btn-plain" href="/admin/video/lists">去内容管理</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+layui.config({
+    version: "{$front_version}",
+    base: '/static/plug/layui-admin/dist/layuiadmin/'
+}).extend({
+    index: 'lib/index'
+}).use(['index', 'form', 'layer', 'upload', 'like'], function () {
+    var $ = layui.$,
+        layer = layui.layer,
+        upload = layui.upload,
+        like = layui.like,
+        form = layui.form;
+
+    var curType = 1;              // 1视频 2图文
+    var imagesArr = [];           // 图文图片
+    var maxImages = 9;
+    var searchTimer = null;
+
+    // ============ 类型切换 ============
+    $('#cmTabs').on('click', '.cm-tab', function () {
+        var type = parseInt($(this).data('type'));
+        if (type === curType) return;
+        curType = type;
+        $('#type').val(type);
+        $('#cmTabs .cm-tab').removeClass('active');
+        $(this).addClass('active');
+
+        if (type === 1) {
+            $('#videoRow').show();
+            $('#imagesRow').hide();
+            $('#submitBtn').text('发布视频');
+            $('#coverLabel').text('视频封面');
+        } else {
+            $('#videoRow').hide();
+            $('#imagesRow').show();
+            $('#submitBtn').text('发布图文');
+            $('#coverLabel').text('图文封面');
+        }
+    });
+
+    // ============ 视频上传 ============
+    upload.render({
+        elem: '#videoPick',
+        url: "/admin/file/video",
+        accept: 'video',
+        acceptMimes: ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/x-flv', 'video/3gpp'],
+        before: function () {
+            this.loading = layer.load(2, {shade: 0.2});
+        },
+        done: function (res) {
+            layer.close(this.loading);
+            if (res.code == 1) {
+                var data = res.data || {};
+                var uri = data.uri || '';
+                var full = (data.domain && uri.indexOf('http') !== 0) ? (data.domain.replace(/\/$/, '') + '/' + uri) : uri;
+                $('#video_url').val(uri);
+                $('#videoPick').addClass('has-file').html(
+                    '<video controls preload="metadata" src="' + full + '"></video>' +
+                    '<span class="cm-remove" id="videoRemove">×</span>'
+                );
+                bindVideoRemove();
+                layer.msg('上传成功', {icon: 1});
+            } else {
+                layer.msg(res.msg || '上传失败', {icon: 2});
+            }
+        },
+        error: function () {
+            layer.close(this.loading);
+            layer.msg('上传失败，请稍后重试', {icon: 2});
+        }
+    });
+
+    function bindVideoRemove() {
+        $('#videoRemove').on('click', function (e) {
+            e.stopPropagation();
+            $('#video_url').val('');
+            $('#videoPick').removeClass('has-file').html('<i class="layui-icon layui-icon-add-1"></i><p>上传视频</p>');
+        });
+    }
+
+    // ============ 封面上传（图库） ============
+    like.imageUpload('#coverPick', function (uri) {
+        var paths = Array.isArray(uri) ? uri : [uri];
+        var cover = paths[0] || '';
+        if (!cover) return;
+        $('#cover_image').val(cover);
+        $('#coverPick').addClass('has-file').html(
+            '<img src="' + cover + '">' +
+            '<span class="cm-remove" id="coverRemove">×</span>'
+        );
+        bindCoverRemove();
+    });
+
+    function bindCoverRemove() {
+        $('#coverRemove').on('click', function (e) {
+            e.stopPropagation();
+            $('#cover_image').val('');
+            $('#coverPick').removeClass('has-file').html('<i class="layui-icon layui-icon-add-1"></i><p>上传封面</p>');
+        });
+    }
+
+    // ============ 图文图片（图库多选） ============
+    like.imageUpload('#imagesPick', function (uri) {
+        var paths = Array.isArray(uri) ? uri : [uri];
+        paths.forEach(function (path) {
+            if (path && imagesArr.length < maxImages && imagesArr.indexOf(path) === -1) {
+                imagesArr.push(path);
+            }
+        });
+        if (imagesArr.length >= maxImages) {
+            layer.msg('最多上传 ' + maxImages + ' 张图片');
+        }
+        renderImages();
+    });
+
+    function renderImages() {
+        var html = '';
+        imagesArr.forEach(function (url, i) {
+            html += '<div class="cm-img-item">'
+                + '<img src="' + url + '">'
+                + (i === 0 ? '<span class="cm-first">封面</span>' : '')
+                + '<span class="cm-remove" data-index="' + i + '">×</span>'
+                + '</div>';
+        });
+        if (imagesArr.length < maxImages) {
+            html += '<div class="cm-add-img" id="imagesPick"><i class="layui-icon layui-icon-add-1"></i><p>上传图片</p></div>';
+        }
+        $('#imagesWrap').html(html);
+    }
+
+    $(document).on('click', '.cm-img-item .cm-remove', function (e) {
+        e.stopPropagation();
+        var index = parseInt($(this).data('index'));
+        imagesArr.splice(index, 1);
+        renderImages();
+    });
+
+    // ============ 简介字数 ============
+    $('#title').on('input', function () {
+        $('#titleCount').text($(this).val().length);
+    });
+
+    // ============ 关联商品搜索 ============
+    function hideDropdown() {
+        $('#goodsDropdown').hide().html('');
+    }
+
+    function renderGoods(list) {
+        if (!list || !list.length) {
+            $('#goodsDropdown').html('<div class="cm-dd-empty">没有找到在售商品</div>').show();
+            return;
+        }
+        var html = '';
+        list.forEach(function (g) {
+            html += '<div class="cm-goods-item" data-id="' + g.id + '" data-name="' + escapeHtml(g.name) + '" data-image="' + g.image + '">'
+                + '<img src="' + g.image + '">'
+                + '<div class="name">' + escapeHtml(g.name) + '</div>'
+                + '<div class="price">' + g.price + '</div>'
+                + '</div>';
+        });
+        $('#goodsDropdown').html(html).show();
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function (s) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[s];
+        });
+    }
+
+    function loadGoods(keyword) {
+        $.get("/admin/video/goodsSearch", {keyword: keyword}, function (res) {
+            if (res.code == 1) {
+                renderGoods(res.data || []);
+            }
+        });
+    }
+
+    // 点击/聚焦即展开在售商品列表：可直接滚动挑选，也可输入名称筛选
+    $('#goodsKeyword').on('focus click', function () {
+        var $dd = $('#goodsDropdown');
+        if ($dd.is(':visible') && $dd.html() !== '') return;
+        loadGoods($(this).val().trim());
+    });
+
+    $('#goodsKeyword').on('input', function () {
+        var keyword = $(this).val().trim();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+            loadGoods(keyword);
+        }, 300);
+    });
+
+    $(document).on('click', '.cm-goods-item', function () {
+        var id = $(this).data('id');
+        var name = $(this).data('name');
+        var image = $(this).data('image');
+        $('#product_id').val(id);
+        $('#goodsImg').attr('src', image);
+        $('#goodsName').text(name);
+        $('#goodsKeyword').val('');
+        $('#goodsKeyword').hide();
+        $('#goodsSelected').css('display', 'flex');
+        hideDropdown();
+    });
+
+    $('#goodsClear').on('click', function () {
+        $('#product_id').val('0');
+        $('#goodsSelected').hide();
+        $('#goodsKeyword').val('').show().focus();
+    });
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('.cm-input-wrap').length) {
+            hideDropdown();
+        }
+    });
+
+    // ============ 提交 ============
+    $('#submitBtn').on('click', function () {
+        var title = $('#title').val().trim();
+        if (title.length > 30) {
+            layer.msg('简介最多 30 字', {icon: 2});
+            return;
+        }
+        if (curType === 1 && !$('#video_url').val()) {
+            layer.msg('请上传逛店视频', {icon: 2});
+            return;
+        }
+        if (curType === 2 && !imagesArr.length) {
+            layer.msg('请至少上传一张图文图片', {icon: 2});
+            return;
+        }
+        if (!$('#product_id').val() || $('#product_id').val() === '0') {
+            layer.msg('请选择关联商品', {icon: 2});
+            return;
+        }
+
+        var data = {
+            type: curType,
+            title: title,
+            video_url: $('#video_url').val(),
+            cover_image: $('#cover_image').val(),
+            images: imagesArr.length ? JSON.stringify(imagesArr) : '',
+            product_id: $('#product_id').val()
+        };
+
+        var loadIndex = layer.load(2, {shade: 0.2});
+        $.post("/admin/video/publish", data, function (res) {
+            layer.close(loadIndex);
+            if (res.code == 1) {
+                layer.msg('发布成功', {icon: 1}, function () {
+                    location.href = "/admin/video/lists";
+                });
+            } else {
+                layer.msg(res.msg || '发布失败', {icon: 2});
+            }
+        }).fail(function () {
+            layer.close(loadIndex);
+            layer.msg('发布失败，请稍后重试', {icon: 2});
+        });
+    });
+
+    // 说明：不能在这里对 #imagesPick 做 stopPropagation，
+    // 否则点击事件无法冒泡到 document，like.imageUpload 的委托监听不会触发，上传弹窗打不开。
+    // 点击时冒泡到 document 只会触发 hideDropdown()，对上传无影响。
+});
+</script>

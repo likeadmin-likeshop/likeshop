@@ -57,7 +57,7 @@
 			const agree = uni.getStorageSync(this.policyStorageKey)
 			if (platform === 'android' || agree) {
 				this.showPopup = false;
-				uni.showTabBar({})
+				uni.hideTabBar({})
 			} else {
 				this.showPopup = true;
 				uni.hideTabBar({})
@@ -99,7 +99,7 @@
 			confirm() {
 				this.showPopup = false;
 				this.$emit('popupState', true);
-				uni.showTabBar({})
+				uni.hideTabBar({})
 				uni.setStorageSync(this.policyStorageKey, true)
 			}
 		}

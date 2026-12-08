@@ -23,6 +23,8 @@ use app\common\model\BargainLaunch;
 
 class Share extends ApiBase
 {
+    public $like_not_need_login = ['getMnQrcode'];
+
     public function shareGoods()
     {
         $id = $this->request->get('id');
@@ -78,7 +80,7 @@ class Share extends ApiBase
         $get = $this->request->get();
         $result = $this->validate($get,'app\api\validate\MakeMnQrcode');
         if(true === $result){
-            $result = ShareLogic::getMnQrcode($this->user_id,$get);
+            $result = ShareLogic::getMnQrcode($this->user_id ?? 0,$get);
             if(1 === $result['code']){
                 $this->_success('',$result['data']);
             }

@@ -307,63 +307,15 @@ export function copy(str) {
     // #endif
 }
 
+/**
+ * @description 底部导航已改为自定义组件（components/custom-tabbar）按后台 navigation_menu 动态渲染，
+ * 这里统一隐藏原生 tabBar，避免两套导航重叠
+ */
 export function setTabbar() {
-    const config = store.getters.appConfig
-    uni.setTabBarStyle({
-        color: config.navigation_setting.ust_color,
-        selectedColor: config.navigation_setting.st_color
+    uni.hideTabBar({
+        animation: false,
+        fail: () => {}
     })
-    // #ifdef APP-PLUS
-    config.navigation_menu.forEach((item, index) => {
-        uni.downloadFile({
-            url: item.un_selected_icon,
-            success: (res) => {
-                uni.setTabBarItem({
-                    index,
-                    iconPath: res.tempFilePath
-                })
-            }
-        })
-        uni.downloadFile({
-            url: item.un_selected_icon,
-            success: (res) => {
-                uni.setTabBarItem({
-                    index,
-                    iconPath: res.tempFilePath
-                })
-            }
-        })
-        uni.downloadFile({
-            url: item.selected_icon,
-            success: (res) => {
-                uni.setTabBarItem({
-                    index,
-                    selectedIconPath: res.tempFilePath
-                })
-            }
-        })
-    })
-    // #endif
-    // #ifndef APP-PLUS
-    config.navigation_menu.forEach((item, index) => {
-        uni.setTabBarItem({
-            index,
-            text: item.name,
-            iconPath: item.un_selected_icon,
-            selectedIconPath: item.selected_icon,
-            fail(res) {
-                console.log(res)
-            },
-            success(res) {
-                // console.log(res)
-            }
-        })
-    })
-    // #endif
-    // #ifndef MP
-
-    uni.showTabBar()
-    // #endif
 }
 
 // tabbar页面路径

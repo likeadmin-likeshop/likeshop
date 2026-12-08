@@ -46,13 +46,9 @@ use app\common\model\{AccountLog,
     UserLevel,
     Verification};
 use app\common\server\{ConfigServer, UrlServer};
+use app\common\server\ExpressTraceServer;
 use think\Db;
 use think\Exception;
-use expressage\{
-    Kdniao,
-    Kd100
-};
-use think\facade\Env;
 use think\facade\Hook;
 use think\facade\Validate;
 
@@ -1204,43 +1200,11 @@ class OrderLogic extends LogicBase
 
         if ($order) {
             $order_delivery = Db::name('delivery')->where(['order_id' => $id])->find();
-            $express = ConfigServer::get('express', 'way', '', '');
-            //已发货
-            if ($express && $order['shipping_status']) {
-                $app = ConfigServer::get($express, 'appkey', '', '');
-                $key = ConfigServer::get($express, 'appsecret', '', '');
-                //获取物流配置
-                if ($app && $key) {
-                    //快递配置设置为快递鸟时
-                    if($express === 'kdniao'){
-                        $expressage = (new Kdniao($key, $app, Env::get('app.app_debug', 'true')));
-                        $shipping_field = 'codebird';
-                    }else{
-                        $expressage = (new Kd100($key, $app, Env::get('app.app_debug', 'true')));
-                        $shipping_field = 'code100';
-                    }
-                    //快递编码
-                    $shipping_code = Db::name('express')->where(['id' => $order_delivery['shipping_id']])->value($shipping_field);
-                    //获取物流轨迹
-                    if ($express === 'kdniao') {
-                        $expressage->logistics($shipping_code, $order_delivery['invoice_no'], substr($order_delivery['mobile'], -4));
-                    } else {
-                        $expressage->logistics($shipping_code, $order_delivery['invoice_no'], $order_delivery['mobile']);
-                    }
-
-                    $traces = $expressage->logisticsFormat();
-
-                    //获取不到物流轨迹时
-                    if ($traces == false) {
-                        $traces[] = ['暂无物流信息'];
-
-                    } else {
-                        foreach ($traces as &$item) {
-                            $item = array_values(array_unique($item));
-                        }
-                    }
-
-                }
+            if (empty($order_delivery)) {
+                $order_delivery = array();
+            }
+            if ($order['shipping_status'] && !empty($order_delivery['invoice_no'])) {
+                $traces = ExpressTraceServer::traces($order_delivery['shipping_id'], $order_delivery['invoice_no'], $order_delivery['mobile']);
             }
             //待收货
             if ($order['order_status'] == 2) {
@@ -1278,7 +1242,7 @@ class OrderLogic extends LogicBase
                     'tips' => '订单提交成功',
                     'time' => $order['pay_time']
                 ],
-                'express' => $express,
+                'express' => ConfigServer::get('express', 'way', 'kd100'),
             ];
             return $order_traces;
         }

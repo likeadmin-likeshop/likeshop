@@ -1,62 +1,91 @@
 <style>
-    .label-width{
-        width: 120px;
-    }
+    .label-width{ width: 120px; }
 </style>
 <div class="layui-fluid">
     <div class="layui-form" lay-filter="layuiadmin-form-config" id="layuiadmin-form-config" style="padding: 20px 30px 0 0;">
         <div class="layui-form-item">
             <label class="layui-form-label label-width">物流查询方式:</label>
             <div class="layui-input-block">
-                <input type="radio" name="way" lay-filter="kd100" value="kd100" title="快递100" {if condition="$config.way eq 'kd100'"} checked {/if}>
-                <input type="radio" name="way" lay-filter="kdniao" value="kdniao" title="快递鸟" {if condition="$config.way eq 'kdniao'"} checked {/if}>
+                <input type="radio" name="way" lay-filter="logistics-way" value="kd100" title="快递100" {if condition="$config.way eq 'kd100'"} checked {/if}>
+                <input type="radio" name="way" lay-filter="logistics-way" value="kdniao" title="快递鸟" {if condition="$config.way eq 'kdniao'"} checked {/if}>
+                <input type="radio" name="way" lay-filter="logistics-way" value="aliyun" title="阿里云" {if condition="$config.way eq 'aliyun'"} checked {/if}>
             </div>
         </div>
 
-        <!--快递100-->
-        <div class="layui-form-item " id="kd100_appkey" {if condition="$config.way eq 'kdniao'"} style="display: none"{/if}>
+        <div class="layui-form-item logistics-config logistics-kd100">
             <label class="layui-form-label label-width">授权KEY:</label>
-            <div class="layui-input-inline" >
-                <input type="text" name="kd100_appkey" value="{$config.kd100_appkey | default =''}" lay-vertype="tips" placeholder="请输入APPKEY" autocomplete="off" class="layui-input">
-                <div class=" layui-form-mid layui-word-aux" >快递100分配的授权KEY</div>
+            <div class="layui-input-inline">
+                <input type="text" name="kd100_appkey" value="{$config.kd100_appkey | default =''}" placeholder="请输入APPKEY" autocomplete="off" class="layui-input">
+                <div class="layui-form-mid layui-word-aux">快递100分配的授权KEY</div>
             </div>
         </div>
-
-        <div class="layui-form-item kd100" id="kd100_customer" {if condition="$config.way eq 'kdniao'"} style="display: none"{/if}>
+        <div class="layui-form-item logistics-config logistics-kd100">
             <label class="layui-form-label label-width">CUSTOMER:</label>
-            <div class="layui-input-inline" >
-                <input type="text" name="kd100_customer" value="{$config.kd100_customer | default =''}" lay-vertype="tips" placeholder="请输入CUSTOMER" autocomplete="off" class="layui-input">
-                <div class=" layui-form-mid layui-word-aux">快递100分配的customer</div>
+            <div class="layui-input-inline">
+                <input type="text" name="kd100_customer" value="{$config.kd100_customer | default =''}" placeholder="请输入CUSTOMER" autocomplete="off" class="layui-input">
+                <div class="layui-form-mid layui-word-aux">快递100分配的customer</div>
             </div>
         </div>
 
-
-        <!--快递鸟-->
-        <div class="layui-form-item kdniao" id="kdniao_type" {if condition="$config.way eq 'kd100'"} style="display: none"{/if}>
+        <div class="layui-form-item logistics-config logistics-kdniao">
             <label class="layui-form-label label-width">快递鸟套餐:</label>
             <div class="layui-input-block">
-                <input type="radio" name="kdniao_type" lay-filter="free" value="free" title="免费" {if condition="$config.kdniao_type eq 'free'"} checked {/if}>
-                <input type="radio" name="kdniao_type" lay-filter="pay" value="pay" title="付费" {if condition="$config.kdniao_type eq 'pay'"} checked {/if}>
+                <input type="radio" name="kdniao_type" value="free" title="免费" {if condition="$config.kdniao_type eq 'free'"} checked {/if}>
+                <input type="radio" name="kdniao_type" value="pay" title="付费" {if condition="$config.kdniao_type eq 'pay'"} checked {/if}>
             </div>
         </div>
-        <div class="layui-form-item kdniao" id="kdniao_appkey" {if condition="$config.way eq 'kd100'"} style="display: none"{/if}>
+        <div class="layui-form-item logistics-config logistics-kdniao">
             <label class="layui-form-label label-width">APPKEY:</label>
-            <div class="layui-input-inline" >
-                <input type="text" name="kdniao_appkey" value="{$config.kdniao_appkey | default =''}" lay-vertype="tips" placeholder="请输入APPKEY" autocomplete="off" class="layui-input">
-                <div class=" layui-form-mid layui-word-aux" >快递鸟分配的电商加密私钥</div>
+            <div class="layui-input-inline">
+                <input type="text" name="kdniao_appkey" value="{$config.kdniao_appkey | default =''}" placeholder="请输入APPKEY" autocomplete="off" class="layui-input">
             </div>
         </div>
-
-        <div class="layui-form-item kdniao" id="kdniao_ebussinessid" {if condition="$config.way eq 'kd100'"} style="display: none"{/if}>
+        <div class="layui-form-item logistics-config logistics-kdniao">
             <label class="layui-form-label label-width">EBussinessID:</label>
-            <div class="layui-input-inline" >
-                <input type="text" name="kdniao_ebussinessid" value="{$config.kdniao_ebussinessid | default =''}" lay-vertype="tips" placeholder="请输入CUSTOMER" autocomplete="off" class="layui-input">
-                <div class=" layui-form-mid layui-word-aux" >快递鸟分配的电商ID</div>
+            <div class="layui-input-inline">
+                <input type="text" name="kdniao_ebussinessid" value="{$config.kdniao_ebussinessid | default =''}" placeholder="请输入EBussinessID" autocomplete="off" class="layui-input">
             </div>
         </div>
 
+        <div class="layui-form-item logistics-config logistics-aliyun">
+            <label class="layui-form-label label-width">AppKey:</label>
+            <div class="layui-input-inline">
+                <input type="text" name="aliyun_appkey" value="{$config.aliyun_appkey | default =''}" placeholder="请输入AppKey" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item logistics-config logistics-aliyun">
+            <label class="layui-form-label label-width">AppSecret:</label>
+            <div class="layui-input-inline">
+                <input type="password" name="aliyun_appsecret" value="{$config.aliyun_appsecret | default =''}" placeholder="请输入AppSecret" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item logistics-config logistics-aliyun">
+            <label class="layui-form-label label-width">AppCode:</label>
+            <div class="layui-input-inline">
+                <input type="password" name="aliyun_appcode" value="{$config.aliyun_appcode | default =''}" placeholder="请输入AppCode" autocomplete="off" class="layui-input">
+                <div class="layui-form-mid layui-word-aux">接口鉴权凭据，仅保存在服务器配置中</div>
+            </div>
+        </div>
+        <div class="layui-form-item logistics-config logistics-aliyun">
+            <label class="layui-form-label label-width">请求地址:</label>
+            <div class="layui-input-inline">
+                <input type="text" name="aliyun_url" value="{$config.aliyun_url | default =''}" placeholder="https://kuaidid.market.alicloudapi.com/danhao" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item logistics-config logistics-aliyun">
+            <label class="layui-form-label label-width">单号参数名:</label>
+            <div class="layui-input-inline">
+                <input type="text" name="aliyun_param" value="{$config.aliyun_param | default ='src'}" placeholder="src" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item logistics-config logistics-aliyun">
+            <label class="layui-form-label label-width">公司参数名:</label>
+            <div class="layui-input-inline">
+                <input type="text" name="aliyun_company_param" value="{$config.aliyun_company_param | default =''}" placeholder="留空则自动识别快递公司" autocomplete="off" class="layui-input">
+            </div>
+        </div>
 
-        <div class="layui-form-item " style="padding-left: 10%">
+        <div class="layui-form-item" style="padding-left: 10%">
             <input type="button" class="layui-btn layui-btn-sm layui-btn-normal" lay-submit lay-filter="query-submit" id="query-submit" value="确认">
         </div>
     </div>

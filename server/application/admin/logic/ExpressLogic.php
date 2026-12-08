@@ -163,6 +163,12 @@ class ExpressLogic
             'kdniao_appkey' => ConfigServer::get('kdniao', 'appkey', ''),
             'kdniao_ebussinessid' => ConfigServer::get('kdniao', 'appsecret', ''),
             'kdniao_type' => ConfigServer::get('kdniao', 'type', 'free'),
+            'aliyun_appkey' => ConfigServer::get('aliyun', 'appkey', ''),
+            'aliyun_appsecret' => ConfigServer::get('aliyun', 'appsecret', ''),
+            'aliyun_appcode' => ConfigServer::get('aliyun', 'appcode', ''),
+            'aliyun_url' => ConfigServer::get('aliyun', 'url', 'https://kuaidid.market.alicloudapi.com/danhao'),
+            'aliyun_param' => ConfigServer::get('aliyun', 'param', 'src'),
+            'aliyun_company_param' => ConfigServer::get('aliyun', 'company_param', ''),
         ];
         return $config;
     }

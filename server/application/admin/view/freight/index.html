@@ -425,24 +425,13 @@
 
 
         // ========================================查询配置==================================================
-        form.on('radio(kd100)', function(data){
-            if(data.value =='kd100'){
-                $('#kd100_appkey').show();
-                $('#kd100_customer').show();
-                $('#kdniao_appkey').hide();
-                $('#kdniao_ebussinessid').hide();
-                $('#kdniao_type').hide();
-            }
-        });
-
-        form.on('radio(kdniao)', function(data){
-            if(data.value =='kdniao'){
-                $('#kd100_appkey').hide();
-                $('#kd100_customer').hide();
-                $('#kdniao_appkey').show();
-                $('#kdniao_ebussinessid').show();
-                $('#kdniao_type').show();
-            }
+        function showLogisticsConfig(way) {
+            $('.logistics-config').hide();
+            $('.logistics-' + way).show();
+        }
+        showLogisticsConfig($('input[name=way]:checked').val() || 'kd100');
+        form.on('radio(logistics-way)', function(data){
+            showLogisticsConfig(data.value);
         });
 
         form.on('submit(query-submit)',function (data) {

@@ -32,12 +32,10 @@ use app\common\model\UserLevel;
 use app\common\server\ConfigServer;
 use app\common\server\UrlServer;
 use app\common\server\YlyPrinter;
-use expressage\Kd100;
-use expressage\Kdniao;
+use app\common\server\ExpressTraceServer;
 use think\Db;
 use think\Exception;
 use think\facade\Cache;
-use think\facade\Env;
 use think\facade\Hook;
 
 class OrderLogic
@@ -528,72 +526,23 @@ class OrderLogic
     public static function shippingInfo($order_id)
     {
         $shipping = Db::name('delivery')->where('order_id', $order_id)->find();
-        if ($shipping) {
-            $shipping['create_time_text'] = date('Y-m-d H:i:s', $shipping['create_time']);
+        if (empty($shipping)) {
+            return array('traces' => array(array('暂无物流信息')));
         }
-        $shipping['traces'] = self::getShipping($order_id);
-        $shipping['express_way'] = ConfigServer::get('express', 'way', '', '');
 
+        $shipping['create_time_text'] = date('Y-m-d H:i:s', $shipping['create_time']);
+        $shipping['express_way'] = ConfigServer::get('express', 'way', '');
+        if ((int)$shipping['send_type'] !== 1 || empty($shipping['invoice_no'])) {
+            $shipping['traces'] = array(array('暂无物流信息'));
+            return $shipping;
+        }
+
+        $shipping['traces'] = ExpressTraceServer::traces(
+            $shipping['shipping_id'],
+            $shipping['invoice_no'],
+            $shipping['mobile']
+        );
         return $shipping;
-    }
-
-
-    /**
-     * Notes: 物流轨迹
-     * @param $order_id
-     * @author 段誉(2021/2/1 10:16)
-     * @return array|bool
-     * @throws \think\db\exception\DataNotFoundException
-     * @throws \think\db\exception\ModelNotFoundException
-     * @throws \think\exception\DbException
-     */
-    public static function getShipping($order_id)
-    {
-        $orderModel = new Order();
-        $order = $orderModel->alias('o')
-            ->field('invoice_no,shipping_name,shipping_id,o.shipping_status,o.mobile')
-            ->join('delivery d', 'd.order_id = o.id')
-            ->where(['o.id' => $order_id])
-            ->find();
-
-        $express = ConfigServer::get('express', 'way', '', '');
-        $app = ConfigServer::get($express, 'appkey', '', '');
-        $key = ConfigServer::get($express, 'appsecret', '', '');
-
-        if (empty($express) || $order['shipping_status'] != 1 || empty($app) || empty($key)) {
-            return $traces[] = ['暂无物流信息'];
-        }
-
-        //快递配置设置为快递鸟时
-        if($express === 'kdniao') {
-            $expressage = (new Kdniao($key, $app, Env::get('app.app_debug', 'true')));
-            $shipping_field = 'codebird';
-        } else {
-            $expressage = (new Kd100($key, $app, Env::get('app.app_debug', 'true')));
-            $shipping_field = 'code100';
-        }
-
-        //快递编码
-        $shipping_code = Db::name('express')
-            ->where(['id' => $order['shipping_id']])
-            ->value($shipping_field);
-
-        //获取物流轨迹
-        if ($express === 'kdniao') {
-            $expressage->logistics($shipping_code, $order['invoice_no'], substr($order['mobile'], -4));
-        } else {
-            $expressage->logistics($shipping_code, $order['invoice_no'], $order['mobile']);
-        }
-
-        $traces = $expressage->logisticsFormat();
-        if ($traces == false) {
-            $traces = [$expressage->getError()];
-        } else {
-            foreach ($traces as &$item) {
-                $item = array_values(array_unique($item));
-            }
-        }
-        return $traces;
     }
 
     /**

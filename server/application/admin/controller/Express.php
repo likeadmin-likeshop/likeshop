@@ -116,14 +116,21 @@ class Express extends AdminBase
     {
         $post = $this->request->post();
         if($post){
-            ConfigServer::set('express', 'way', $post['way']);
+            ConfigServer::set('express', 'way', isset($post['way']) ? $post['way'] : '');
 
-            ConfigServer::set('kd100', 'appkey', $post['kd100_appkey']);
-            ConfigServer::set('kd100', 'appsecret', $post['kd100_customer']);
+            ConfigServer::set('kd100', 'appkey', isset($post['kd100_appkey']) ? $post['kd100_appkey'] : '');
+            ConfigServer::set('kd100', 'appsecret', isset($post['kd100_customer']) ? $post['kd100_customer'] : '');
 
-            ConfigServer::set('kdniao', 'appkey', $post['kdniao_appkey']);
-            ConfigServer::set('kdniao', 'appsecret', $post['kdniao_ebussinessid']);
-            ConfigServer::set('kdniao', 'type', $post['kdniao_type']);
+            ConfigServer::set('kdniao', 'appkey', isset($post['kdniao_appkey']) ? $post['kdniao_appkey'] : '');
+            ConfigServer::set('kdniao', 'appsecret', isset($post['kdniao_ebussinessid']) ? $post['kdniao_ebussinessid'] : '');
+            ConfigServer::set('kdniao', 'type', isset($post['kdniao_type']) ? $post['kdniao_type'] : 'free');
+
+            ConfigServer::set('aliyun', 'appkey', isset($post['aliyun_appkey']) ? $post['aliyun_appkey'] : '');
+            ConfigServer::set('aliyun', 'appsecret', isset($post['aliyun_appsecret']) ? $post['aliyun_appsecret'] : '');
+            ConfigServer::set('aliyun', 'appcode', isset($post['aliyun_appcode']) ? $post['aliyun_appcode'] : '');
+            ConfigServer::set('aliyun', 'url', isset($post['aliyun_url']) ? $post['aliyun_url'] : 'https://kuaidid.market.alicloudapi.com/danhao');
+            ConfigServer::set('aliyun', 'param', isset($post['aliyun_param']) ? $post['aliyun_param'] : 'src');
+            ConfigServer::set('aliyun', 'company_param', isset($post['aliyun_company_param']) ? $post['aliyun_company_param'] : '');
         }
         $this->_success('操作成功');
     }

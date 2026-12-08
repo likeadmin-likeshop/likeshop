@@ -48,6 +48,7 @@ class CouponLogic{
                 ->select();
         }
         $user_coupon_ids = array_column($user_coupon,'coupon_id');
+        $sign_days = $user_id ? SignGiftLogic::continuousDays($user_id) : 0;
 
         foreach ($coupon_list as &$item){
 
@@ -58,6 +59,20 @@ class CouponLogic{
             //优惠券使用时间
             $item['use_time_tips'] = '';
             $item['use_condition'] = '无金额门槛';
+            //领取条件
+            $item['receive_type'] = isset($item['receive_type']) ? intval($item['receive_type']) : 1;
+            $item['receive_sign_days'] = intval($item['receive_sign_days'] ?? 0);
+            $item['can_receive'] = 1;
+            $item['receive_gap'] = 0;
+            $item['receive_tips'] = '无门槛领取';
+            if($item['receive_type'] == 2 && $item['receive_sign_days'] > 0){
+                $item['receive_tips'] = '连续签到满'.$item['receive_sign_days'].'天可领取';
+                $item['receive_gap'] = max(0, $item['receive_sign_days'] - $sign_days);
+                if($item['receive_gap'] > 0){
+                    $item['can_receive'] = 0;
+                }
+            }
+
 
             if(in_array($item['id'],$user_coupon_ids)){
                 $item['is_get'] = 1;
@@ -88,7 +103,7 @@ class CouponLogic{
             }
 
         }
-        $coupon_list->visible(['id','name','money','is_get','coupon_type','use_time_tips','use_condition']);
+        $coupon_list->visible(['id','name','money','is_get','coupon_type','use_time_tips','use_condition','receive_type','receive_sign_days','can_receive','receive_gap','receive_tips']);
 
         return $coupon_list;
     }
@@ -106,7 +121,7 @@ class CouponLogic{
         $coupon = new Coupon();
         $coupon_list = $coupon
                     ->where($where)
-                    ->field('id,name,money,condition_type,condition_money,use_time,use_time_start,use_time_end,use_time_type,use_goods_type')
+                    ->field('id,name,money,condition_type,condition_money,use_time,use_time_start,use_time_end,use_time_type,use_goods_type,receive_type,receive_sign_days')
                     ->with(['coupon_goods'])
                     ->select()->toArray();
 
@@ -118,6 +133,7 @@ class CouponLogic{
                 ->select();
         }
         $user_coupon_ids = array_column($user_coupon,'coupon_id');
+        $sign_days = $user_id ? SignGiftLogic::continuousDays($user_id) : 0;
 
         foreach ($coupon_list as $item){
             if($item['use_goods_type'] == 2 || $item['use_goods_type'] == 3){
@@ -164,6 +180,18 @@ class CouponLogic{
                     $coupons['use_time_tips'] = date('Y.m.d H:i',$item['use_time_start']).'-'.date('Y.m.d H:i',$item['use_time_end']);
             }
             $coupons['use_condition'] = '无金额门槛';
+            $coupons['receive_type'] = isset($item['receive_type']) ? intval($item['receive_type']) : 1;
+            $coupons['receive_sign_days'] = intval($item['receive_sign_days'] ?? 0);
+            $coupons['can_receive'] = 1;
+            $coupons['receive_gap'] = 0;
+            $coupons['receive_tips'] = '无门槛领取';
+            if($coupons['receive_type'] == 2 && $coupons['receive_sign_days'] > 0){
+                $coupons['receive_tips'] = '连续签到满'.$coupons['receive_sign_days'].'天可领取';
+                $coupons['receive_gap'] = max(0, $coupons['receive_sign_days'] - $sign_days);
+                if($coupons['receive_gap'] > 0){
+                    $coupons['can_receive'] = 0;
+                }
+            }
             if(in_array($item['id'],$user_coupon_ids)){
                 $coupons['is_get'] = 1;
             }

@@ -325,6 +325,7 @@ class MenuDecorateLogic{
       ['name' => '分类',   'link' => '/pages/sort/sort'],
       ['name' => '购物车', 'link' => '/pages/shop_cart/shop_cart'],
       ['name' => '我的',   'link' => '/pages/user/user'],
+      ['name' => '签到有礼', 'link' => '/bundle/pages/sign_gift/sign_gift'],
     ];
   }
 

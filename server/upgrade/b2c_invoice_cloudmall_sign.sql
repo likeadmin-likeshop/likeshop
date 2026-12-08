@@ -1,6 +1,6 @@
 /*
 =============================================================
-从 php-b2c 移植：订单发票 + 邮件配置 + 云逛街
+从 php-b2c 移植：订单发票 + 邮件配置 + 云逛街 + 签到有礼 + 优惠券签到领取条件
 适用：likeshop B2C 单商户版（ThinkPHP 5.1，表前缀 ls_）
 执行：数据库内直接运行；可重复执行（建表/加字段/菜单均做了存在性判断）
 说明：脚本不含任何密钥，SMTP 请在「商城设置-邮件配置」填写
@@ -124,7 +124,54 @@ UPDATE `ls_dev_navigation` SET `link` = '/pages/user/user' WHERE `name` = '我�
 
 /*
 -------------------------------------------------------------
-五、配置项：邮件 SMTP
+三、连续签到领券记录表
+-------------------------------------------------------------
+*/
+CREATE TABLE IF NOT EXISTS `ls_user_sign_gift_log` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '用户id',
+  `sign_date` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '签到日期 yyyyMMdd',
+  `continuous_days` int(10) UNSIGNED NOT NULL DEFAULT 1 COMMENT '本次签到后的连续天数',
+  `coupon_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '优惠券模板id',
+  `coupon_list_id` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '用户优惠券id',
+  `coupon_money` decimal(10,2) NOT NULL DEFAULT 0.00 COMMENT '优惠券面额',
+  `gift_status` tinyint(1) NOT NULL DEFAULT 0 COMMENT '神秘好礼：0无 1待发放 2已发放',
+  `create_time` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `update_time` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_user_date` (`user_id`,`sign_date`) USING BTREE,
+  KEY `idx_user_latest` (`user_id`,`sign_date`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='连续签到领券记录（独立于原积分签到）';
+
+/*
+-------------------------------------------------------------
+四、优惠券新增“领取条件”字段
+receive_type: 1-无门槛；2-连续签到满N天
+-------------------------------------------------------------
+*/
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ls_coupon' AND COLUMN_NAME = 'receive_type');
+SET @sql = IF(@col_exists = 0,
+  'ALTER TABLE `ls_coupon` ADD COLUMN `receive_type` tinyint(1) NOT NULL DEFAULT 1 COMMENT ''领取条件：1-无门槛；2-连续签到满N天'' AFTER `get_type`',
+  'DO 0');
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @col_exists = (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ls_coupon' AND COLUMN_NAME = 'receive_sign_days');
+SET @sql = IF(@col_exists = 0,
+  'ALTER TABLE `ls_coupon` ADD COLUMN `receive_sign_days` int(10) NOT NULL DEFAULT 0 COMMENT ''领取条件为2时：需要连续签到的天数'' AFTER `receive_type`',
+  'DO 0');
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+UPDATE `ls_coupon` SET `receive_type` = 1 WHERE `receive_type` IS NULL;
+
+/*
+-------------------------------------------------------------
+五、配置项：邮件 SMTP + 签到有礼
 -------------------------------------------------------------
 */
 INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
@@ -139,6 +186,18 @@ SELECT 'mail', p.`name`, p.`value`, UNIX_TIMESTAMP() FROM (
   UNION ALL SELECT 'smtp_from_name', '' FROM DUAL
 ) AS p
 WHERE NOT EXISTS (SELECT 1 FROM `ls_config` AS c WHERE c.`type` = 'mail' AND c.`name` = p.`name`);
+
+INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
+SELECT 'sign_gift', 'status', '1', UNIX_TIMESTAMP() FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'sign_gift' AND `name` = 'status');
+
+INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
+SELECT 'sign_gift', 'valid_days', '7', UNIX_TIMESTAMP() FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'sign_gift' AND `name` = 'valid_days');
+
+INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
+SELECT 'sign_gift', 'remarks', '[]', UNIX_TIMESTAMP() FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'sign_gift' AND `name` = 'remarks');
 
 /*
 -------------------------------------------------------------
@@ -224,3 +283,58 @@ WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/del' AND `typ
 INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
 SELECT 2, 0, @content_menu_id, '搜索商品', '', 'video/goodsSearch', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/goodsSearch' AND `type` = 2 AND `del` = 0);
+
+/*
+6.4 签到有礼（营销 → 签到有礼 → 签到设置）
+*/
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @market_parent_id, '签到有礼', '', '', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `name` = '签到有礼' AND `pid` = @market_parent_id AND `del` = 0);
+SET @sign_parent_id = (SELECT `id` FROM `ls_dev_auth` WHERE `name` = '签到有礼' AND `pid` = @market_parent_id AND `del` = 0 ORDER BY `id` LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @sign_parent_id, '签到设置', '', 'signGift/index', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'signGift/index' AND `type` = 1 AND `del` = 0);
+SET @sign_menu_id = (SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'signGift/index' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @sign_menu_id, '查看签到设置', '', 'signGift/index', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'signGift/index' AND `type` = 2 AND `del` = 0);
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @sign_menu_id, '保存签到设置', '', 'signGift/save', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'signGift/save' AND `type` = 2 AND `del` = 0);
+
+/*
+-------------------------------------------------------------
+七、默认签到奖励券（3/7/15 天，活动赠送类型，不会出现在领券中心）
+如不需要可在「营销-签到有礼-签到设置」改成自己创建的券
+-------------------------------------------------------------
+*/
+INSERT INTO `ls_coupon`
+  (`name`,`send_time_start`,`send_time_end`,`money`,`condition_type`,`condition_money`,
+   `send_total_type`,`send_total`,`use_time_type`,`use_time_start`,`use_time_end`,`use_time`,
+   `get_type`,`get_num_type`,`get_num`,`use_goods_type`,`status`,`create_time`,`update_time`,`del`)
+SELECT '连续签到3天满99减10',0,2147483647,10.00,2,99.00,1,NULL,2,NULL,NULL,7,3,1,NULL,1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `ls_coupon` WHERE `name`='连续签到3天满99减10' AND `del`=0);
+
+INSERT INTO `ls_coupon`
+  (`name`,`send_time_start`,`send_time_end`,`money`,`condition_type`,`condition_money`,
+   `send_total_type`,`send_total`,`use_time_type`,`use_time_start`,`use_time_end`,`use_time`,
+   `get_type`,`get_num_type`,`get_num`,`use_goods_type`,`status`,`create_time`,`update_time`,`del`)
+SELECT '连续签到7天满199减30',0,2147483647,30.00,2,199.00,1,NULL,2,NULL,NULL,7,3,1,NULL,1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `ls_coupon` WHERE `name`='连续签到7天满199减30' AND `del`=0);
+
+INSERT INTO `ls_coupon`
+  (`name`,`send_time_start`,`send_time_end`,`money`,`condition_type`,`condition_money`,
+   `send_total_type`,`send_total`,`use_time_type`,`use_time_start`,`use_time_end`,`use_time`,
+   `get_type`,`get_num_type`,`get_num`,`use_goods_type`,`status`,`create_time`,`update_time`,`del`)
+SELECT '连续签到15天满299减50',0,2147483647,50.00,2,299.00,1,NULL,2,NULL,NULL,7,3,1,NULL,1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `ls_coupon` WHERE `name`='连续签到15天满299减50' AND `del`=0);
+
+SELECT `id` INTO @sign_coupon_3 FROM `ls_coupon` WHERE `name`='连续签到3天满99减10' AND `del`=0 ORDER BY `id` DESC LIMIT 1;
+SELECT `id` INTO @sign_coupon_7 FROM `ls_coupon` WHERE `name`='连续签到7天满199减30' AND `del`=0 ORDER BY `id` DESC LIMIT 1;
+SELECT `id` INTO @sign_coupon_15 FROM `ls_coupon` WHERE `name`='连续签到15天满299减50' AND `del`=0 ORDER BY `id` DESC LIMIT 1;
+
+INSERT INTO `ls_config` (`type`,`name`,`value`,`update_time`)
+SELECT 'sign_gift','coupon_ids',CONCAT('[',@sign_coupon_3,',',@sign_coupon_7,',',@sign_coupon_15,']'),UNIX_TIMESTAMP() FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type`='sign_gift' AND `name`='coupon_ids');

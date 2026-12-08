@@ -11,11 +11,12 @@
             </view>
             <view class="info ml20">
                 <view class="bold lg mb10">{{item.name}}</view>
-                <view class="xs lighter mb20">{{item.use_time_tips}}</view>
+                <view class="xs lighter mb10">{{item.use_time_tips}}</view>
                 <view class="xs lighter ">{{item.coupon_type}}</view>
+                <view v-if="item.receive_type === 2" class="xs lighter mt10">{{ item.receive_tips }}</view>
             </view>
-            <button type="primary" :class="'btn br60 white xs ' + (btnType != 3 ? 'plain': '')" @tap="onHandle(item.id)">
-                {{getBtn}}
+            <button type="primary" :class="'btn br60 white xs ' + (btnType != 3 ? 'plain': '') + (isSignLocked(item) ? ' locked' : '')" @tap="onHandle(item)">
+                {{ btnText(item) }}
             </button>
             <image v-if="item.is_get" class="receive" src="/static/images/coupon_receive.png"></image>
         </view>
@@ -106,8 +107,26 @@ export default {
     }
   },
   methods: {
-    onHandle(id) {
-      this.id = id;
+    isSignLocked(item) {
+      return this.btnType === 3 && item.receive_type === 2 && item.can_receive === 0
+    },
+
+    btnText(item) {
+      if (this.btnType === 3) {
+        if (this.isSignLocked(item)) {
+          return item.receive_gap > 0 ? `差${item.receive_gap}天` : '签到可领'
+        }
+        return '领取'
+      }
+      return this.getBtn
+    },
+
+    onHandle(item) {
+      if (this.isSignLocked(item)) {
+        this.$toast({ title: item.receive_tips || '暂不可领取' })
+        return
+      }
+      this.id = item.id;
       const {
         btnType
       } = this;
@@ -190,6 +209,9 @@ export default {
                 background-color: #fff;
                 color: var(--primary-color);
                 border: 1px solid currentColor;
+            }
+            &.locked {
+                opacity: .55;
             }
         }
         .receive  {

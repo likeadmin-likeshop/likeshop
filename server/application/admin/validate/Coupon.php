@@ -42,6 +42,8 @@ class Coupon extends Validate{
         'day_get_num'       => 'requireIf:get_num_type,3',              //领取次数类型为：3时：该字段为领取限制的数量
         'use_goods_type'    => 'require|in:1,2,3',                      //适用商品类型:1-全部商品；2-指定商品；3-指定商品不可用（店铺优惠券类型）
         'goods_ids'         => 'checkGoods',                            //适用商品
+        'receive_type'      => 'require|in:1,2',                        //领取条件：1-无门槛；2-连续签到满N天
+        'receive_sign_days' => 'requireIf:receive_type,2|integer|between:1,365', //领取条件为2时：需要连续签到的天数
     ];
     protected $message = [
         'name.require'                  => '请输入优惠券名称',
@@ -67,6 +69,11 @@ class Coupon extends Validate{
         'day_get_num.requireIf'         => '请输入领取次数',
         'use_goods_type.require'        => '请选择适用商品',
         'use_goods_type.in'             => '适用商品类型错误',
+        'receive_type.require'          => '请选择领取条件',
+        'receive_type.in'               => '领取条件类型错误',
+        'receive_sign_days.requireIf'   => '请输入需要连续签到的天数',
+        'receive_sign_days.integer'     => '签到天数必须为整数',
+        'receive_sign_days.between'     => '签到天数需在1-365天之间',
     ];
 
     public function checkGoods($value,$rule,$data){

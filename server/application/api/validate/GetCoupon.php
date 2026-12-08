@@ -38,6 +38,19 @@ class GetCoupon extends Validate{
             return '未到领取时间';
         }
 
+        //签到领取条件：需连续签到满指定天数，且每人限领1张
+        if(!empty($coupon['receive_type']) && $coupon['receive_type'] == 2){
+            $require_days = intval($coupon['receive_sign_days']);
+            $sign_days = \app\api\logic\SignGiftLogic::continuousDays($data['user_id']);
+            if($sign_days < $require_days){
+                return '连续签到满'.$require_days.'天才能领取，您当前连续签到'.$sign_days.'天';
+            }
+            $has_get = Db::name('coupon_list')->where(['user_id'=>$data['user_id'],'coupon_id'=>$value,'del'=>0])->count();
+            if($has_get){
+                return '您已领取过该优惠券';
+            }
+        }
+
         //限量发放，验证是否达到数量
         if($coupon['send_total_type'] == 2){
             $total_coupon = Db::name('coupon_list')->where(['coupon_id'=>$value,'del'=>0])->count();

@@ -134,6 +134,24 @@
             <div style="color: #a3a3a3;font-size: 9px;">后台指定会员赠送优惠券</div>
         </div>
     </div>
+<!--    领取条件-->
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span class="tips">*</span>领取条件：</label>
+        <div class="layui-input-inline">
+            <input type="radio" name="receive_type" value="1" title="无门槛领取" lay-filter="receive-type">
+        </div>
+        <div class="layui-input-inline" style="margin-right: 0px;width: auto">
+            <input type="radio" name="receive_type" value="2" title="连续签到满" lay-filter="receive-type">
+        </div>
+        <div class="layui-input-inline" style="width: 110px">
+            <input type="number" name="receive_sign_days" class="layui-input" placeholder="如 7" disabled>
+        </div>
+        <div class="unit-tips">天可领取</div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"></label>
+            <span style="color: #a3a3a3;font-size: 9px">仅对“直接领取”的优惠券生效；选择签到条件后，每人限领1张</span>
+        </div>
+    </div>
 <!--    领取次数-->
     <div class="layui-form-item">
         <label class="layui-form-label"><span class="tips">*</span>领取次数：</label>
@@ -219,6 +237,13 @@
             });
         });
 
+        form.on('radio(receive-type)', function (data) {
+            if (data.value == 2) {
+                $('input[name="receive_sign_days"]').prop('disabled', false).focus();
+            } else {
+                $('input[name="receive_sign_days"]').prop('disabled', true).val('');
+            }
+        });
         form.on('radio(select-goods)', function (data) {
             if (data.value != 1) {
                 $('#select-goods').show();
@@ -285,6 +310,10 @@
         $("input[name=get_type][value="+detail['get_type']+"]").prop('checked',"true");
         $("input[name=get_num_type][value="+detail['get_num_type']+"]").prop('checked',"true");
         $("input[name=use_goods_type][value="+detail['use_goods_type']+"]").prop('checked',"true");
+        $("input[name=receive_type][value="+detail['receive_type']+"]").prop('checked',"true");
+        if(detail['receive_type'] == 2){
+            $('input[name="receive_sign_days"]').prop('disabled', false).val(detail['receive_sign_days']);
+        }
         use_goods_type = detail['use_goods_type'];
         if(detail['send_total_type'] == 2){
             $('input[name="send_total"]').val(detail['send_total']);

@@ -279,6 +279,15 @@
                         "auth": true
                     }
                 },
+                {
+                    "path": "pages/sign_gift/sign_gift",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "签到有礼",
+                        "enablePullDownRefresh": true,
+                        "backgroundColor": "#F94330"
+                    }
+                },
 
                 {
                     "path": "pages/sign_detail/sign_detail",

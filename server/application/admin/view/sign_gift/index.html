@@ -1,0 +1,484 @@
+{layout name="layout1" /}
+<style>
+    .sign-gift-page {
+        background: #f5f6f8;
+        padding: 16px 16px 90px 16px;
+        min-height: 100%;
+        box-sizing: border-box;
+    }
+    .sign-gift-tips {
+        background: #fff7e8;
+        border: 1px solid #ffe0b5;
+        border-radius: 2px;
+        color: #f08a1a;
+        padding: 9px 14px;
+        font-size: 12px;
+        line-height: 22px;
+        display: flex;
+        align-items: flex-start;
+    }
+    .sign-gift-tips .layui-icon {
+        font-size: 14px;
+        margin-right: 6px;
+        color: #faad14;
+        line-height: 22px;
+    }
+    .sign-gift-card {
+        background: #fff;
+        border: 1px solid #f0f0f0;
+        border-radius: 2px;
+        margin-top: 14px;
+        padding: 0 24px 24px 24px;
+    }
+    .sign-gift-header {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1f1f1f;
+        line-height: 52px;
+        border-bottom: 1px solid #f0f0f0;
+        margin-bottom: 24px;
+    }
+    .sign-gift-form .layui-form-label {
+        width: 110px;
+        padding: 9px 10px 9px 0;
+        color: #333;
+        font-size: 13px;
+        text-align: right;
+        white-space: nowrap;
+    }
+    .sign-gift-form .layui-input-block,
+    .sign-gift-form .layui-input-inline {
+        min-height: 36px;
+    }
+    .sign-gift-required {
+        color: #ff4d4f;
+        margin-right: 3px;
+        font-family: SimSun, sans-serif;
+    }
+    .sign-gift-desc {
+        clear: both;
+        color: #999;
+        font-size: 12px;
+        line-height: 20px;
+        margin-top: 2px;
+        margin-left: 110px;
+    }
+    .sign-gift-day-box {
+        width: 100px;
+    }
+    .sign-gift-day-unit {
+        float: left;
+        line-height: 36px;
+        color: #333;
+        margin: 0 12px 0 8px;
+    }
+    .sign-gift-select-box {
+        width: 380px;
+    }
+    .sign-gift-select-box .layui-input,
+        .sign-gift-select-box .layui-select {
+        height: 36px;
+        line-height: 36px;
+    }
+    .sign-gift-tier {
+        padding-bottom: 6px;
+    }
+    .sign-gift-tier-line .layui-form-label {
+        padding-left: 0;
+    }
+    .sign-gift-del {
+        float: left;
+        line-height: 36px;
+        color: #1677ff;
+        font-size: 13px;
+        margin-left: 14px;
+        cursor: pointer;
+    }
+    .sign-gift-del:hover {
+        opacity: .8;
+    }
+    .sign-gift-current {
+        clear: both;
+        color: #999;
+        font-size: 12px;
+        line-height: 20px;
+        margin: 0 0 8px 110px;
+    }
+    .sign-gift-current .is-on {
+        color: #52c41a;
+    }
+    .sign-gift-remark {
+        margin: 0 0 18px 110px;
+        display: flex;
+        align-items: center;
+    }
+    .sign-gift-remark-label {
+        width: 76px;
+        height: 32px;
+        line-height: 30px;
+        text-align: center;
+        font-size: 12px;
+        color: #666;
+        background: #fafafa;
+        border: 1px solid #e5e5e5;
+        border-right: 0;
+        box-sizing: border-box;
+    }
+    .sign-gift-remark-box {
+        display: flex;
+        align-items: center;
+        width: 320px;
+        height: 32px;
+        border: 1px solid #e5e5e5;
+        background: #fff;
+        box-sizing: border-box;
+    }
+    .sign-gift-remark-box input {
+        border: 0;
+        height: 30px;
+        line-height: 30px;
+        font-size: 12px;
+        padding: 0 8px;
+        flex: 1;
+        box-shadow: none;
+    }
+    .sign-gift-remark-box input:focus {
+        border: 0;
+        box-shadow: none;
+    }
+    .sign-gift-remark-count {
+        color: #999;
+        font-size: 12px;
+        padding-right: 8px;
+        white-space: nowrap;
+    }
+    .sign-gift-add {
+        margin: 4px 0 8px 110px;
+        height: 32px;
+        line-height: 30px;
+        padding: 0 14px;
+        color: #1677ff;
+        border: 1px solid #a9c9ff;
+        background: #f2f7ff;
+        border-radius: 2px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    .sign-gift-add:hover {
+        border-color: #1677ff;
+    }
+    .sign-gift-empty {
+        color: #999;
+        font-size: 12px;
+        line-height: 24px;
+        padding: 0 0 10px 110px;
+    }
+    .sign-gift-footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 62px;
+        line-height: 62px;
+        background: #fff;
+        border-top: 1px solid #f0f0f0;
+        text-align: right;
+        padding: 0 24px;
+        box-sizing: border-box;
+        z-index: 199;
+    }
+    .sign-gift-footer .layui-btn {
+        height: 34px;
+        line-height: 34px;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+    .sign-gift-footer .layui-btn-primary {
+        border: 1px solid #d9d9d9;
+        background: #fff;
+        color: #333;
+    }
+</style>
+
+<div class="sign-gift-page">
+    <div class="sign-gift-tips">
+        <i class="layui-icon layui-icon-tips"></i>
+        <span>温馨提示：签到券默认由商户在「营销管理 - 优惠券」建券时设置领取条件（连续签到 N 天后可领），这里可手动指定某天用哪张券；手动指定的优先级高于自动匹配，留空即自动匹配最新创建的那张。</span>
+    </div>
+
+    <div class="sign-gift-card">
+        <div class="sign-gift-header">签到奖励设置</div>
+
+        <form class="layui-form sign-gift-form" lay-filter="sign-gift-form">
+            <div class="layui-form-item">
+                <label class="layui-form-label">活动状态</label>
+                <div class="layui-input-block">
+                    <input type="radio" name="status" value="1" title="开启" {if condition="$config['status'] eq 1"}checked{/if}>
+                    <input type="radio" name="status" value="0" title="关闭" {if condition="$config['status'] eq 0"}checked{/if}>
+                </div>
+                <div class="sign-gift-desc" style="margin-left: 110px;">关闭后移动端「签到有礼」页面提示活动未开放</div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><span class="sign-gift-required">*</span>优惠券有效期</label>
+                <div class="layui-input-inline" style="width: 110px;">
+                    <input type="number" name="valid_days" value="{$config.valid_days}" min="1" max="365"
+                           lay-verify="required|number" autocomplete="off" class="layui-input">
+                </div>
+                <div class="sign-gift-day-unit" style="margin-left: 16px;">天</div>
+                <div class="sign-gift-desc" style="margin-left: 110px;">用户签到领到的券，从到账起多少天内可用（会覆盖优惠券自身的有效期设置）</div>
+            </div>
+
+            <div id="sign-gift-tier-list"></div>
+
+            <div class="sign-gift-add" id="sign-gift-add">+ 添加档位</div>
+        </form>
+    </div>
+</div>
+
+<div class="sign-gift-footer">
+    <button class="layui-btn layui-btn-normal" id="sign-gift-save">保存</button>
+    <button class="layui-btn layui-btn-primary" id="sign-gift-reset">重置</button>
+</div>
+
+<script type="text/html" id="sign-gift-tier-tpl">
+    <div class="sign-gift-tier" data-index="{{ d.index }}">
+        <div class="layui-form-item sign-gift-tier-line">
+            <label class="layui-form-label"><span class="sign-gift-required">*</span>连续签到</label>
+            <div class="layui-input-inline sign-gift-day-box">
+                <input type="number" name="days[]" value="{{ d.day }}" min="1" max="365" autocomplete="off"
+                       lay-verify="required|number" class="layui-input sign-gift-day">
+            </div>
+            <div class="sign-gift-day-unit">天</div>
+            <div class="layui-input-inline sign-gift-select-box">
+                <select name="coupon_ids[]" class="sign-gift-coupon" lay-search>
+                    {{ d.options }}
+                </select>
+            </div>
+            <a class="sign-gift-del">删除</a>
+        </div>
+        <div class="sign-gift-current"></div>
+        <div class="sign-gift-remark">
+            <div class="sign-gift-remark-label">赠品文案</div>
+            <div class="sign-gift-remark-box">
+                <input type="text" name="remarks[]" maxlength="20" class="sign-gift-remark-input"
+                       value="{{ d.remark }}" placeholder="如：额外赠送神秘好礼">
+                <span class="sign-gift-remark-count">0/20</span>
+            </div>
+        </div>
+    </div>
+</script>
+
+<script>
+    layui.config({
+        version: "{$front_version}",
+        base: '/static/plug/layui-admin/dist/layuiadmin/' //静态资源所在路径
+    }).extend({
+        index: 'lib/index' //主入口模块
+    }).use(['index', 'form', 'like'], function () {
+        var $ = layui.$,
+            form = layui.form,
+            layer = layui.layer,
+            laytpl = layui.laytpl,
+            like = layui.like;
+
+        var TIER_DATA = {$tiers_json|raw};
+        var COUPONS = {$coupons_json|raw};
+
+        if (!TIER_DATA.length) {
+            TIER_DATA = [{day: 3, coupon_id: 0, remark: ''}];
+        }
+
+        var tpl = document.getElementById('sign-gift-tier-tpl').innerHTML;
+        var $list = $('#sign-gift-tier-list');
+
+        var findCoupon = function (id) {
+            var coupon = null;
+            layui.each(COUPONS, function (i, item) {
+                if (item.id === id) {
+                    coupon = item;
+                    return true;
+                }
+            });
+            return coupon;
+        };
+
+        var escapeHtml = function (str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        };
+
+        var optionHtml = function (couponId) {
+            var html = '<option value="">自动匹配最新创建的券</option>';
+            layui.each(COUPONS, function (i, coupon) {
+                var selected = coupon.id === couponId ? ' selected' : '';
+                html += '<option value="' + coupon.id + '"' + selected + '>' +
+                    escapeHtml(coupon.name + '（' + coupon.condition_tips + '）') + '</option>';
+            });
+            return html;
+        };
+
+        var updateCurrent = function ($tier) {
+            var coupon = findCoupon(parseInt($tier.find('.sign-gift-coupon').val(), 10));
+            var $current = $tier.find('.sign-gift-current');
+            if (!coupon) {
+                $current.html('当前发放：未指定，将自动匹配最新创建的签到券');
+                return;
+            }
+            var statusClass = coupon.status === 1 ? 'is-on' : '';
+            $current.html('当前发放：' + coupon.name + '（' + coupon.condition_tips + '），券状态：<span class="' + statusClass + '">' + coupon.status_tips + '</span>');
+        };
+
+        var updateCount = function ($tier) {
+            $tier.find('.sign-gift-remark-count').text($tier.find('.sign-gift-remark-input').val().length + '/20');
+        };
+
+        var initTier = function ($tier) {
+            updateCurrent($tier);
+            updateCount($tier);
+        };
+
+        var renderTiers = function (data) {
+            var htmls = '';
+            layui.each(data, function (index, tier) {
+                var couponId = parseInt(tier.coupon_id, 10) || 0;
+                htmls += laytpl(tpl).render({
+                    index: index,
+                    day: tier.day,
+                    options: optionHtml(couponId),
+                    remark: escapeHtml(tier.remark || '')
+                });
+            });
+            $list.html(htmls);
+            form.render('select', 'sign-gift-form');
+            $list.find('.sign-gift-tier').each(function () {
+                initTier($(this));
+            });
+            bindTierEvent();
+        };
+
+        var bindTierEvent = function () {
+            $list.find('.sign-gift-coupon').off('change').on('change', function () {
+                updateCurrent($(this).closest('.sign-gift-tier'));
+            });
+            $list.find('.sign-gift-remark-input').off('input').on('input', function () {
+                updateCount($(this).closest('.sign-gift-tier'));
+            });
+            $list.find('.sign-gift-del').off('click').on('click', function () {
+                if ($list.find('.sign-gift-tier').length <= 1) {
+                    layer.msg('请至少保留一个签到档位', {icon: 2});
+                    return;
+                }
+                var $tier = $(this).closest('.sign-gift-tier');
+                layer.confirm('确定删除该签到档位吗？', {icon: 3, title: '提示'}, function (index) {
+                    $tier.remove();
+                    layer.close(index);
+                });
+            });
+        };
+
+        form.render();
+        renderTiers(TIER_DATA);
+
+        $('#sign-gift-add').on('click', function () {
+            var count = $list.find('.sign-gift-tier').length;
+            if (count >= 10) {
+                layer.msg('签到档位最多 10 个', {icon: 2});
+                return;
+            }
+            var days = [];
+            $list.find('.sign-gift-day').each(function () {
+                var day = parseInt($(this).val(), 10);
+                if (day) {
+                    days.push(day);
+                }
+            });
+            var nextDay = days.length ? Math.max.apply(null, days) + 3 : 3;
+            var html = laytpl(tpl).render({
+                index: count,
+                day: nextDay,
+                options: optionHtml(0),
+                remark: ''
+            });
+            $list.append(html);
+            form.render('select', 'sign-gift-form');
+            initTier($list.find('.sign-gift-tier').last());
+            bindTierEvent();
+        });
+
+        $('#sign-gift-reset').on('click', function () {
+            layer.confirm('确定重置为保存前的配置吗？', {icon: 3, title: '提示'}, function (index) {
+                window.location.reload();
+                layer.close(index);
+            });
+        });
+
+        $('#sign-gift-save').on('click', function () {
+            var days = [];
+            var couponIds = [];
+            var remarks = [];
+            var emptyIndex = -1;
+            var repeatDay = '';
+
+            $list.find('.sign-gift-tier').each(function () {
+                var day = parseInt($(this).find('.sign-gift-day').val(), 10);
+                if (!day || day < 1 || day > 365) {
+                    if (emptyIndex < 0) {
+                        emptyIndex = days.length;
+                    }
+                }
+                if (days.indexOf(day) >= 0 && day) {
+                    repeatDay = day;
+                }
+                days.push(day);
+                couponIds.push($(this).find('.sign-gift-coupon').val());
+                remarks.push($.trim($(this).find('.sign-gift-remark-input').val()));
+            });
+
+            if (!days.length) {
+                layer.msg('请至少添加一个签到档位', {icon: 2});
+                return;
+            }
+            if (emptyIndex >= 0) {
+                layer.msg('请填写 1-365 之间的连续签到天数', {icon: 2});
+                return;
+            }
+            if (repeatDay) {
+                layer.msg('连续签到' + repeatDay + '天重复，请调整档位天数', {icon: 2});
+                return;
+            }
+
+            var validDays = $('input[name=valid_days]').val();
+            var status = $('input[name=status]:checked').val();
+
+            var loadIndex = layer.load(2);
+            like.ajax({
+                url: '{:url("signGift/save")}',
+                type: 'post',
+                data: {
+                    status: status,
+                    valid_days: validDays,
+                    days: days,
+                    coupon_ids: couponIds,
+                    remarks: remarks
+                },
+                success: function (res) {
+                    layer.close(loadIndex);
+                    layer.msg(res.msg, {icon: res.code == 1 ? 1 : 2, time: 1200});
+                    if (res.code == 1) {
+                        setTimeout(function () {
+                            window.location.reload();
+                        }, 1200);
+                    }
+                },
+                error: function () {
+                    layer.close(loadIndex);
+                }
+            });
+        });
+    });
+</script>

@@ -36,6 +36,7 @@ class Menu_{
     const index_bargain             = 13;
     const index_live_room           = 14;
     const index_cloud_shop          = 15;
+    const index_sign_gift           = 16;
     /*
      * 个人中心菜单
      */
@@ -51,6 +52,7 @@ class Menu_{
     const centre_bargain          = 19;
     const centre_writeoff_order   = 20;
     const centre_invitation_poster  = 21;
+    const centre_sign_gift          = 22;
 
     /**
      * Notes: 菜单内容
@@ -171,6 +173,13 @@ class Menu_{
                 'link_type'     => 1,
                 'menu_type'     => 1,
             ],
+            self::index_sign_gift           => [
+                'name'          => '签到有礼',
+                'link'          => '/bundle/pages/sign_gift/sign_gift',
+                'is_tab'        => 0,
+                'link_type'     => 1,
+                'menu_type'     => 1,
+            ],
         ];
         //个人中心菜单
         $config2 = [
@@ -254,6 +263,13 @@ class Menu_{
             self::centre_invitation_poster => [
                 'name'          => '邀请海报',
                 'link'          => '/bundle/pages/invite_fans/invite_fans',
+                'is_tab'        => 0,
+                'link_type'     => 1,
+                'menu_type'     => 1,
+            ],
+            self::centre_sign_gift         => [
+                'name'          => '签到中心',
+                'link'          => '/bundle/pages/sign_gift/sign_gift',
                 'is_tab'        => 0,
                 'link_type'     => 1,
                 'menu_type'     => 1,

@@ -123,6 +123,13 @@ class Coupon extends Model{
                 return '';
         }
     }
+    //领取条件
+    public function getReceiveConditionTextAttr($value,$data){
+        if(isset($data['receive_type']) && $data['receive_type'] == 2){
+            return '连续签到'.$data['receive_sign_days'].'天可领';
+        }
+        return '无门槛领取';
+    }
 //    //优惠券状态
 //    public function getStatusAttr($value,$data){
 //        $status = '已关闭';

@@ -55,7 +55,7 @@ class CouponLogic{
             ->page($get['page'], $get['limit'])
             ->order('id desc')
             ->select();
-        $coupon_list->append(['status_desc','sent_total','send_time']);
+        $coupon_list->append(['status_desc','sent_total','send_time','receive_condition_text']);
         return ['count' => $coupon_count, 'list' => $coupon_list];
 
     }
@@ -80,6 +80,8 @@ class CouponLogic{
             'get_num_type'      => $post['get_num_type'],
             'get_num'           => $post['get_num'],
             'use_goods_type'    => $post['use_goods_type'],
+            'receive_type'      => ($post['get_type'] == 1 && ($post['receive_type'] ?? 1) == 2) ? 2 : 1,
+            'receive_sign_days' => ($post['get_type'] == 1 && ($post['receive_type'] ?? 1) == 2) ? intval($post['receive_sign_days'] ?? 0) : 0,
             'status'            => 1,
         ];
         //用券时间
@@ -136,6 +138,8 @@ class CouponLogic{
             'get_num_type'      => $post['get_num_type'],
             'get_num'           => $post['get_num_type'] == 2 ? $post['get_num'] : '',
             'use_goods_type'    => $post['use_goods_type'],
+            'receive_type'      => ($post['get_type'] == 1 && ($post['receive_type'] ?? 1) == 2) ? 2 : 1,
+            'receive_sign_days' => ($post['get_type'] == 1 && ($post['receive_type'] ?? 1) == 2) ? intval($post['receive_sign_days'] ?? 0) : 0,
         ];
         //用券时间
         if($post['use_time_type'] == 3){

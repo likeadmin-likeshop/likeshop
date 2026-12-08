@@ -39,6 +39,7 @@ return [
     'app\common\command\BargainEnd',
     'app\common\command\Password',
     'app\common\command\WechatMerchantTransfer',//商家转账到零钱查询
+    'app\common\command\MnpBuild',//小程序编译上传
     'app\common\command\MapKeyReset',//重置地图异常key
     
     // 微信小程序发货同步

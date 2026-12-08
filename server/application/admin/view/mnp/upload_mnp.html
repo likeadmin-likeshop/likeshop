@@ -1,0 +1,407 @@
+{layout name="layout1" /}
+<style>
+    .layui-form-label {
+        width: 156px;
+    }
+
+    .build-log {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 12px;
+        border-radius: 4px;
+        height: 260px;
+        overflow-y: auto;
+        font-size: 12px;
+        line-height: 1.7;
+        font-family: Menlo, Consolas, monospace;
+        white-space: pre-wrap;
+        word-break: break-all;
+        margin: 0;
+    }
+
+    .build-status-0 { color: #ff9800; }
+    .build-status-1 { color: #5fb878; }
+    .build-status-2 { color: #ff5722; }
+
+    .qrcode-img {
+        width: 200px;
+        height: 200px;
+        border: 1px solid #eee;
+        background: #fff;
+    }
+
+    .fail-reason { color: #ff5722; cursor: pointer; }
+    .layui-form-item .layui-input-inline { width: 410px; }
+</style>
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="layui-collapse like-layui-collapse" lay-accordion="" style="border: 1px dashed #c4c4c4">
+                <div class="layui-colla-item">
+                    <h2 class="layui-colla-title like-layui-colla-title" style="background-color: #fff">操作提示</h2>
+                    <div class="layui-colla-content">
+                        1. 先在「微信小程序 - 小程序配置」中填好 AppID/AppSecret，并上传小程序代码上传密钥（微信公众平台「开发管理 - 开发设置 - 小程序代码上传」生成）。
+                        <br>
+                        2. 同一页面还需把微信侧的「IP 白名单」加上按钮检测出的服务器 IP，否则上传会报 61004/40164。
+                        <br>
+                        3. 「预览」只生成体验二维码，不产生版本记录；「上传」会把代码提交到微信后台的开发版本。
+                        <br>
+                        4. 上传成功后，到微信公众平台「管理 - 版本管理」提交审核，审核通过后点发布。
+                        <br>
+                        5. 编译依赖已随 Docker 镜像安装；自建服务器需 Node 18+，并在 <code>uniapp</code> 与 <code>server/extend/miniprogram-ci</code> 下各执行一次 <code>npm install</code>。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-card-body" pad15>
+            <form class="layui-form" lay-filter="build-form">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">操作类型：</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="action" value="preview" title="预览（生成体验二维码）" checked>
+                        <input type="radio" name="action" value="upload" title="上传（提交到微信开发版）">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">版本号：</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="build-version" class="layui-input" value="{$version}" autocomplete="off" placeholder="留空自动按版本+时间生成">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">项目备注：</label>
+                    <div class="layui-input-inline">
+                        <textarea id="build-desc" class="layui-textarea" placeholder="选填，会显示在微信后台的版本记录里"></textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"></label>
+                    <div class="layui-input-block">
+                        <button type="button" class="layui-btn {$view_theme_color}" id="btn-build">开始编译</button>
+                        <span id="env-tip" style="color: #ff5722; margin-left: 8px;"></span>
+                    </div>
+                </div>
+            </form>
+
+            <div id="build-panel" style="display: none;">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">当前状态：</label>
+                    <div class="layui-input-block">
+                        <span id="build-status" class="build-status-0">准备中…</span>
+                        <button type="button" class="layui-btn layui-btn-xs layui-btn-danger" id="btn-cancel" style="margin-left:10px; display:none;">终止构建</button>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">运行日志：</label>
+                    <div class="layui-input-block">
+                        <pre id="build-log" class="build-log"></pre>
+                    </div>
+                </div>
+                <div class="layui-form-item" id="qrcode-box" style="display: none;">
+                    <label class="layui-form-label">预览二维码：</label>
+                    <div class="layui-input-block">
+                        <img id="qrcode-img" class="qrcode-img" src="" alt="预览二维码">
+                        <div style="color: #a3a3a3; font-size: 12px;">用小程序管理员或开发者微信扫码进入体验版</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-card-body" pad15>
+            <fieldset class="layui-elem-field layui-field-title">
+                <legend>构建记录</legend>
+            </fieldset>
+            <table id="log-lists" lay-filter="log-lists"></table>
+
+            <script type="text/html" id="status-tpl">
+                {{# if(d.status == 1){ }}
+                <span style="color:#5fb878;">{{d.status_desc}}</span>
+                {{# } else if(d.status == 2){ }}
+                <span class="fail-reason" data-reason="{{= d.fail_reason || ''}}">{{d.status_desc}}</span>
+                {{# } else { }}
+                <span style="color:#ff9800;">{{d.status_desc}}</span>
+                {{# } }}
+            </script>
+
+            <script type="text/html" id="op-tpl">
+                {{# if(d.status == 0){ }}
+                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="cancel">终止</a>
+                {{# } }}
+                {{# if(d.status == 2 && d.fail_reason){ }}
+                <a class="layui-btn layui-btn-xs layui-btn-danger fail-reason" data-reason="{{= d.fail_reason}}">失败原因</a>
+                {{# } }}
+                {{# if(d.has_qrcode){ }}
+                <a class="layui-btn layui-btn-xs" data-qrcode="{{d.id}}">预览码</a>
+                {{# } }}
+            </script>
+        </div>
+    </div>
+</div>
+
+<script>
+    layui.config({
+        version: "{$front_version}",
+        base: '/static/plug/layui-admin/dist/layuiadmin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table', 'layer'], function () {
+        var $ = layui.$
+            , form = layui.form
+            , table = layui.table
+            , layer = layui.layer;
+
+        var timer = null
+            , offset = 0
+            , currentTask = 0
+            , currentAction = 'preview'
+            , polling = false
+            , startTs = 0;
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, function (s) {
+                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[s];
+            });
+        }
+
+        function setStatus(text, cls) {
+            $('#build-status').attr('class', cls || 'build-status-0').text(text);
+        }
+
+        function appendLog(text) {
+            var el = $('#build-log');
+            el.append(text);
+            el.scrollTop(el[0].scrollHeight);
+        }
+
+        function setButtonEnabled(enabled) {
+            if (enabled) {
+                $('#btn-build').removeClass('layui-btn-disabled').prop('disabled', false);
+            } else {
+                $('#btn-build').addClass('layui-btn-disabled').prop('disabled', true);
+            }
+        }
+
+        function elapsedText() {
+            if (!startTs) return '';
+            var sec = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+            var text = '，已用时 ' + sec + ' 秒';
+            // Rosetta / 低配服务器编译常常 5 分钟以上，给出预期避免误以为卡死
+            if (sec >= 120) text += '（小程序编译通常 3~9 分钟，可继续等待或终止）';
+            return text;
+        }
+
+        // 终止构建：面板内当前任务和表格中的待执行任务共用
+        function cancelBuild(id, done) {
+            layer.confirm('确定终止这个构建任务？正在运行的编译进程会被直接杀掉。', {icon: 3, title: '终止构建'}, function (idx) {
+                layer.close(idx);
+                var loadIdx = layer.load(1);
+                $.post("{:url('mnp/cancelBuild')}", {id: id}, function (res) {
+                    layer.close(loadIdx);
+                    if (res.code != 1) {
+                        layer.msg(res.msg || '终止失败', {icon: 2});
+                        return;
+                    }
+                    layer.msg('已终止', {icon: 1});
+                    if (id == currentTask) {
+                        finish('已手动终止', 2);
+                    }
+                    table.reload('log-lists');
+                    done && done();
+                }).fail(function () {
+                    layer.close(loadIdx);
+                    layer.msg('请求失败，请稍后重试', {icon: 2});
+                });
+            });
+        }
+
+        $('#btn-cancel').on('click', function () {
+            if (currentTask) cancelBuild(currentTask);
+        });
+
+        table.on('tool(log-lists)', function (obj) {
+            if (obj.event === 'cancel') cancelBuild(obj.data.id);
+        });
+
+        // 环境检查：密钥是否已配置
+        $.get("{:url('mnp/getBuildConfig')}", function (res) {
+            if (res.code == 1 && res.data && !res.data.key_uploaded) {
+                $('#env-tip').text('尚未上传代码上传密钥，请先到「小程序配置」上传');
+            }
+        });
+
+        // 创建构建任务
+        $('#btn-build').on('click', function () {
+            if (polling) {
+                return;
+            }
+            currentAction = $('input[name=action]:checked').val() || 'preview';
+            var version = $('#build-version').val().trim();
+            var desc = $('#build-desc').val();
+
+            var loadIndex = layer.load(1);
+            $.post("{:url('mnp/createBuild')}", {
+                action: currentAction,
+                version: version,
+                upload_desc: desc
+            }, function (res) {
+                layer.close(loadIndex);
+                if (res.code != 1) {
+                    layer.msg(res.msg || '创建任务失败', {icon: 2});
+                    return;
+                }
+                currentTask = res.data.task_id;
+                offset = 0;
+                polling = true;
+                startTs = Date.now();
+                if (res.data.attached) {
+                    $('#build-panel').show();
+                    layer.msg(res.msg || '已切换到进行中的任务');
+                }
+                setButtonEnabled(false);
+                $('#btn-cancel').show();
+                $('#build-log').empty();
+                $('#qrcode-box').hide();
+                $('#build-panel').show();
+                setStatus('任务已创建，等待执行…', 'build-status-0');
+                poll();
+            }).fail(function () {
+                layer.close(loadIndex);
+                layer.msg('请求失败，请稍后重试', {icon: 2});
+            });
+        });
+
+        function poll() {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                $.get("{:url('mnp/getBuildLog')}", {id: currentTask, offset: offset}, function (res) {
+                    if (res.code != 1) {
+                        finish('日志读取失败：' + (res.msg || ''), 2);
+                        return;
+                    }
+                    if (res.data.content) {
+                        appendLog(res.data.content);
+                    }
+                    offset = res.data.offset;
+                    if (res.data.finished) {
+                        loadTask();
+                    } else {
+                        setStatus('构建中…' + elapsedText(), 'build-status-0');
+                        poll();
+                    }
+                }).fail(function () {
+                    finish('日志读取失败，请检查网络', 2);
+                });
+            }, 1500);
+        }
+
+        function loadTask() {
+            $.get("{:url('mnp/getBuildTask')}", {id: currentTask}, function (res) {
+                if (res.code != 1) {
+                    finish(res.msg || '任务读取失败', 2);
+                    return;
+                }
+                var task = res.data;
+                if (task.status == 1) {
+                    var text = '构建成功';
+                    if (task.duration > 0) {
+                        text += '，耗时 ' + task.duration + ' 秒';
+                    }
+                    if (currentAction === 'upload') {
+                        text += '，请到微信公众平台「版本管理」提交审核';
+                    }
+                    setStatus(text, 'build-status-1');
+                    if (task.sub_package_info) {
+                        appendLog('\n' + task.sub_package_info);
+                    }
+                    if (task.has_qrcode) {
+                        loadQrcode(currentTask);
+                    }
+                    polling = false;
+                    setButtonEnabled(true);
+                    $('#btn-cancel').hide();
+                    table.reload('log-lists');
+                } else if (task.status == 2) {
+                    finish('构建失败：' + (task.fail_reason || '未知错误'), 2);
+                } else {
+                    setStatus('构建中…' + elapsedText(), 'build-status-0');
+                    poll();
+                }
+            });
+        }
+
+        function finish(text, cls) {
+            polling = false;
+            clearTimeout(timer);
+            startTs = 0;
+            $('#btn-cancel').hide();
+            setStatus(text, 'build-status-' + cls);
+            setButtonEnabled(true);
+            table.reload('log-lists');
+        }
+
+        function loadQrcode(id) {
+            $.get("{:url('mnp/getBuildQrcode')}", {id: id}, function (res) {
+                if (res.code == 1) {
+                    $('#qrcode-img').attr('src', res.data.data_uri);
+                    $('#qrcode-box').show();
+                }
+            });
+        }
+
+        // 失败原因 / 预览二维码查看（表格与状态区共用）
+        $(document).on('click', '.fail-reason', function (e) {
+            e.stopPropagation();
+            var reason = escapeHtml($(this).attr('data-reason') || '');
+            layer.open({
+                type: 1,
+                title: '失败原因',
+                area: ['640px', '420px'],
+                content: '<div style="padding:16px;white-space:pre-wrap;word-break:break-all;max-height:340px;overflow:auto;">' + reason + '</div>'
+            });
+        });
+
+        $(document).on('click', '[data-qrcode]', function () {
+            var id = $(this).attr('data-qrcode');
+            $.get("{:url('mnp/getBuildQrcode')}", {id: id}, function (res) {
+                if (res.code != 1) {
+                    layer.msg(res.msg || '二维码不存在', {icon: 2});
+                    return;
+                }
+                layer.open({
+                    type: 1,
+                    title: '预览二维码',
+                    area: ['320px', '380px'],
+                    content: '<div style="padding:16px;text-align:center;"><img src="' + res.data.data_uri + '" style="width:240px;height:240px;"><div style="color:#a3a3a3;font-size:12px;margin-top:8px;">微信扫码进入体验版</div></div>'
+                });
+            });
+        });
+
+        // 构建记录
+        table.render({
+            elem: '#log-lists',
+            url: "{:url('mnp/uploadMnpLog')}",
+            limit: 10,
+            cols: [[
+                {field: 'version', title: '版本号', width: 180},
+                {field: 'action_desc', title: '类型', width: 80},
+                {field: 'status', title: '状态', width: 120, templet: '#status-tpl'},
+                {field: 'admin_desc', title: '操作人', width: 100},
+                {field: 'duration_desc', title: '耗时', width: 90},
+                {field: 'create_time', title: '时间', width: 170},
+                {title: '操作', width: 160, templet: '#op-tpl'}
+            ]],
+            page: true,
+            text: {none: '暂无记录'},
+            parseData: function (res) {
+                return {
+                    code: res.code,
+                    msg: res.msg,
+                    count: res.data.count,
+                    data: res.data.lists
+                };
+            }
+        });
+    });
+</script>

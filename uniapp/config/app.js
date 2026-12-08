@@ -16,7 +16,8 @@ const baseURLMap = {
 	// 开发环境
 	development: 'https://php-b2c.likeshop.cn',
 	// 生产环境https://php-b2c.likeshop.cn
-	production: IS_H5 ? location.origin : ''
+	// 小程序端由云端编译时写入 .env.production 的 VUE_APP_BASE_API 注入站点域名
+	production: IS_H5 ? location.origin : (process.env.VUE_APP_BASE_API || '')
 }
 
 const baseURL = SWITCH_DEVELOPMENT ? baseURLMap['development'] : baseURLMap[process.env.NODE_ENV]

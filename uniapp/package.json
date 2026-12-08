@@ -5,12 +5,38 @@
   "main": "main.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "./autoRelease.sh"
+    "build": "./autoRelease.sh",
+    "build:mp-weixin": "node scripts/build-mp-weixin.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "jsencrypt": "^3.3.0"
+    "jsencrypt": "^3.5.4",
+    "regenerator-runtime": "^0.12.1",
+    "vuex": "^3.6.2"
+  },
+  "devDependencies": {
+    "@dcloudio/uni-app": "2.0.2-3090920231225001",
+    "@dcloudio/uni-cli-i18n": "^2.0.2-3090920231225001",
+    "@dcloudio/uni-cli-shared": "2.0.2-3090920231225001",
+    "@dcloudio/uni-i18n": "^2.0.2-3090920231225001",
+    "@dcloudio/uni-mp-vue": "2.0.2-3090920231225001",
+    "@dcloudio/uni-mp-weixin": "2.0.2-3090920231225001",
+    "@dcloudio/uni-stat": "2.0.2-3090920231225001",
+    "@dcloudio/uni-template-compiler": "2.0.2-3090920231225001",
+    "@dcloudio/vue-cli-plugin-uni": "2.0.2-3090920231225001",
+    "@dcloudio/webpack-uni-mp-loader": "2.0.2-3090920231225001",
+    "@dcloudio/webpack-uni-pages-loader": "2.0.2-3090920231225001",
+    "@vue/cli-plugin-babel": "4.5.19",
+    "@vue/cli-service": "4.5.19",
+    "core-js": "^3.8.3",
+    "cross-env": "^7.0.3",
+    "module-alias": "^2.2.3",
+    "postcss-comment": "^2.0.0",
+    "sass": "1.32.13",
+    "sass-loader": "^8.0.2",
+    "vue": "2.7.16",
+    "vue-template-compiler": "2.7.16"
   }
 }

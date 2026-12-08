@@ -2748,6 +2748,25 @@ CREATE TABLE IF NOT EXISTS `ls_mall_video_like` (
   KEY `idx_video` (`video_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='云逛街点赞记录表';
 
+CREATE TABLE IF NOT EXISTS `ls_upload_mnp_log` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `admin_id` int(11) NOT NULL COMMENT '操作人id',
+  `version` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '版本号',
+  `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '版本备注',
+  `status` tinyint(1) NOT NULL DEFAULT 0 COMMENT '状态：0-上传中；1-上传成功；2-上传失败；',
+  `fail_reason` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '失败原因',
+  `action` varchar(16) NOT NULL DEFAULT 'upload' COMMENT '动作: upload/preview',
+  `log_path` varchar(255) NOT NULL DEFAULT '' COMMENT '日志文件路径',
+  `qrcode_path` varchar(255) NOT NULL DEFAULT '' COMMENT '二维码路径',
+  `sub_package_info` text DEFAULT NULL COMMENT '分包体积JSON',
+  `site_domain` varchar(255) NOT NULL DEFAULT '' COMMENT '站点域名',
+  `duration` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '耗时秒',
+  `start_time` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `finish_time` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `create_time` int(10) UNSIGNED NULL DEFAULT NULL COMMENT '创建时间',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=1 CHARACTER SET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='小程序一键上传日志';
+
 INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
 SELECT 'sign_gift', 'status', '0', UNIX_TIMESTAMP() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'sign_gift' AND `name` = 'status');
@@ -2867,5 +2886,66 @@ WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/edit' AND `ty
 INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
 SELECT 2, 0, @content_menu_id, '审核内容', '', 'video/audit', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/audit' AND `type` = 2 AND `del` = 0);
+
+SET @mnp_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '微信小程序' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 53);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @mnp_parent_id, '一键上传', '', 'mnp/uploadmnp', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/uploadmnp' AND `type` = 1 AND `del` = 0);
+
+INSERT INTO `ls_dev_crontab` (`name`, `type`, `remark`, `command`, `parameter`, `status`, `expression`, `error`, `create_time`, `update_time`, `last_time`, `time`, `max_time`, `system`)
+SELECT '重置地图异常key', 1, '', 'map_key_reset', '', 1, '0 23 * * *', NULL, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), NULL, '0', '0', 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM (SELECT `id` FROM `ls_dev_crontab` WHERE `command` = 'map_key_reset') AS t);
+
+INSERT INTO `ls_dev_crontab` (`name`, `type`, `remark`, `command`, `parameter`, `status`, `expression`, `error`, `create_time`, `update_time`, `last_time`, `time`, `max_time`, `system`)
+SELECT '清理僵死的小程序构建任务', 1, '', 'mnpBuild', 'checkStalled', 1, '*/10 * * * *', NULL, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), NULL, '0', '0', 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM (SELECT `id` FROM `ls_dev_crontab` WHERE `command` = 'mnpBuild' AND `parameter` = 'checkStalled') AS t);
+
+
+SET @mnp_menu_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'mnp/uploadmnp' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '上传页面', '', 'mnp/uploadmnp', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/uploadmnp' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '上传记录', '', 'mnp/uploadMnpLog', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/uploadMnpLog' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '上传密钥', '', 'mnp/uploadKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/uploadKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '检测密钥', '', 'mnp/checkKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/checkKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '删除密钥', '', 'mnp/deleteKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/deleteKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '获取服务器IP', '', 'mnp/getIp', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/getIp' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '获取构建配置', '', 'mnp/getBuildConfig', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/getBuildConfig' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '创建构建任务', '', 'mnp/createBuild', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/createBuild' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '构建任务详情', '', 'mnp/getBuildTask', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/getBuildTask' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '构建日志', '', 'mnp/getBuildLog', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/getBuildLog' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @mnp_menu_id, '构建二维码', '', 'mnp/getBuildQrcode', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'mnp/getBuildQrcode' AND `type` = 2 AND `del` = 0);
 
 SET FOREIGN_KEY_CHECKS = 1;

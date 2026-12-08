@@ -136,6 +136,17 @@
                 <label class="layui-form-label"></label>
                 <span style="color: #a3a3a3;font-size: 9px">小程序账号登录微信公众平台，点击开发>基本配置>公众号开发信息，设置AppID和AppSecret</span>
             </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">接口域名：</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="api_domain" value="{$mnp.api_domain}" placeholder="留空则自动使用当前后台访问域名"
+                           autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"></label>
+                <span style="color: #a3a3a3;font-size: 9px">编译进小程序的 API 地址。本地用 127.0.0.1 访问后台时，这里填手机能访问的 https 域名，否则扫码会白屏；该域名还需加入微信后台 request 合法域名</span>
+            </div>
             <!--                服务器域名-->
             <div class="layui-form-item div-flex">
                 <fieldset class="layui-elem-field layui-field-title">
@@ -286,6 +297,40 @@
 
 <!--                </div>-->
 <!--            </div>-->
+
+	        <!--小程序代码上传-->
+	        <div class="layui-form-item div-flex">
+		        <fieldset class="layui-elem-field layui-field-title">
+			        <legend>小程序代码上传</legend>
+		        </fieldset>
+	        </div>
+	        <div class="layui-form-item">
+		        <label class="layui-form-label">代码上传密钥：</label>
+		        <div class="layui-input-inline" style="width:410px;">
+			        <span id="ci-key-status" style="line-height:38px;{if $mnp.ci_key_uploaded}color:#5fb878;{else/}color:#ff5722;{/if}">
+				        {if $mnp.ci_key_uploaded}已配置{else/}未配置{/if}
+			        </span>
+			        {if $mnp.ci_key_uploaded}
+			        <span style="color:#a3a3a3;font-size:12px;">（{$mnp.ci_key_uploaded_at_text}）</span>
+			        {/if}
+			        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="upload-key">选择密钥文件</button>
+			        {if $mnp.ci_key_uploaded}
+			        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="delete-key">删除</button>
+			        {/if}
+		        </div>
+	        </div>
+	        <div class="layui-form-item">
+		        <label class="layui-form-label">服务器出口 IP：</label>
+		        <div class="layui-input-inline" style="width:410px;">
+			        <span id="server-ip" style="line-height:38px;color:#a3a3a3;">点击检测，需加入微信「IP 白名单」</span>
+			        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="check-ip">检测</button>
+		        </div>
+	        </div>
+	        <div class="layui-form-item">
+		        <label class="layui-form-label"></label>
+		        <span style="color: #a3a3a3;font-size: 9px">微信公众平台-开发-开发管理-开发设置-小程序代码上传：下载 private.xxx.key 文件后上传，密钥仅保存在服务器 extend/miniprogram-ci 目录，不会回显</span>
+	        </div>
+
             <div class="layui-form-item">
                 <div class="layui-input-block">
                     <button class="layui-btn {$view_theme_color}" lay-submit lay-filter="setmnp">确定</button>
@@ -305,9 +350,10 @@
         base: '/static/plug/layui-admin/dist/layuiadmin/' //静态资源所在路径
     }).extend({
         index: 'lib/index' //主入口模块
-    }).use(['index', 'table', 'like'], function () {
+    }).use(['index', 'table', 'like', 'upload'], function () {
         var $ = layui.$
             , form = layui.form
+            , upload = layui.upload
             , like = layui.like;
         //上传图片
         like.imageUpload('.img-add', function (uris, element) {
@@ -359,6 +405,59 @@
                     }
 
                 }
+            });
+        });
+
+        // 上传代码上传密钥
+        upload.render({
+            elem: '#upload-key',
+            url: "{:url('mnp/uploadKey')}",
+            accept: 'file',
+            exts: 'key|txt',
+            done: function (res) {
+                if (res.code == 1) {
+                    layer.msg('密钥上传成功', {icon: 1, time: 800}, function () {
+                        location.reload();
+                    });
+                } else {
+                    layer.msg(res.msg || '上传失败', {icon: 2});
+                }
+            },
+            error: function () {
+                layer.msg('上传失败，请检查文件大小是否超过限制', {icon: 2});
+            }
+        });
+
+        // 删除密钥
+        $('#delete-key').on('click', function () {
+            layer.confirm('删除后需重新上传密钥才能上传小程序，确定删除？', {icon: 3, title: '提示'}, function (index) {
+                layer.close(index);
+                $.post("{:url('mnp/deleteKey')}", {}, function (res) {
+                    if (res.code == 1) {
+                        layer.msg('已删除', {icon: 1, time: 800}, function () {
+                            location.reload();
+                        });
+                    } else {
+                        layer.msg(res.msg || '删除失败', {icon: 2});
+                    }
+                });
+            });
+        });
+
+        // 检测服务器出口 IP
+        $('#check-ip').on('click', function () {
+            var loadIndex = layer.load(1);
+            $.get("{:url('mnp/getIp')}", function (res) {
+                layer.close(loadIndex);
+                if (res.code == 1 && res.data && res.data.ip) {
+                    $('#server-ip').html('<span style="color:#5fb878;">' + res.data.ip + '</span>（请加入微信 IP 白名单）');
+                    layer.msg('出口 IP：' + res.data.ip, {icon: 1, time: 3000});
+                } else {
+                    layer.msg(res.msg || '检测失败', {icon: 2});
+                }
+            }).fail(function () {
+                layer.close(loadIndex);
+                layer.msg('检测失败，请检查服务器网络', {icon: 2});
             });
         });
     });

@@ -344,3 +344,15 @@ body .el-popover {
   background: #fff;
   padding: 0 10px;
 }
+/* Element UI 弹窗淡入过渡在本项目内偶发卡在 opacity:0（enter 动画不结束），
+   直接关闭 dialog 的透明度过渡，避免弹窗"打开但不可见" */
+.dialog-fade-enter-active,
+.dialog-fade-leave-active {
+  transition: none !important;
+}
+
+/* 双保险：即使过渡类残留，弹窗也必须可见 */
+.dialog-fade-enter,
+.dialog-fade-leave-to {
+  opacity: 1 !important;
+}

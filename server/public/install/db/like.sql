@@ -2887,6 +2887,28 @@ INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort
 SELECT 2, 0, @content_menu_id, '审核内容', '', 'video/audit', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'video/audit' AND `type` = 2 AND `del` = 0);
 
+SET @map_menu_id = (SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/config' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '密钥列表', '', 'MapConfig/keyList', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/keyList' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '添加密钥', '', 'MapConfig/addKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/addKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '编辑密钥', '', 'MapConfig/editKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/editKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '删除密钥', '', 'MapConfig/delKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/delKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '密钥详情', '', 'MapConfig/detailKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/detailKey' AND `type` = 2 AND `del` = 0);
+
 SET @mnp_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '微信小程序' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 53);
 
 INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)

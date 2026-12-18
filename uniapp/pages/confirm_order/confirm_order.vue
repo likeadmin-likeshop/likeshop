@@ -288,6 +288,7 @@ export default {
             bargainLaunchId: -1,
 
             addressTabsIndex: 0, // 地址Tabs索引
+            deliveryAdjusted: false, // 是否已按商品配送限制校正过配送方式
             // 地址Tabs列表
             addressTabsList: [
                 {
@@ -387,6 +388,35 @@ export default {
         changeDelivery(index) {
             this.addressTabsIndex = index
             this.handleOrderMethods('info')
+        },
+
+        // 根据商品支持的配送方式自动选择（仅首次加载时校正）
+        adjustDeliveryByGoods() {
+            if (this.deliveryAdjusted || !(this.goodsLists || []).length) return false
+            const current = this.addressTabsList[this.addressTabsIndex]
+            if (!current) return false
+
+            this.deliveryAdjusted = true
+            const allSupportExpress = this.goodsLists.every(
+                (item) => Number(item.is_express) === 1
+            )
+            const allSupportStore = this.goodsLists.every(
+                (item) => Number(item.is_selffetch) === 1
+            )
+
+            let targetSign = ''
+            if (current.sign === 'express' && !allSupportExpress && allSupportStore) {
+                targetSign = 'store'
+            } else if (current.sign === 'store' && !allSupportStore && allSupportExpress) {
+                targetSign = 'express'
+            }
+            if (!targetSign) return false
+
+            const targetIndex = this.addressTabsList.findIndex((item) => item.sign === targetSign)
+            if (targetIndex === -1) return false
+
+            this.addressTabsIndex = targetIndex
+            return true
         },
 
         // 点击选择收货地址
@@ -528,6 +558,13 @@ export default {
                     }
 
                     this.orderInfo = data
+
+                    // 商品只支持一种配送方式时，自动切到可用方式（如仅支持门店自提）
+                    if (this.adjustDeliveryByGoods()) {
+                        await this.handleOrderMethods('info')
+                        return
+                    }
+
                     this.$nextTick(() => {
                         this.isFirstLoading = false
                     })
@@ -601,11 +638,9 @@ export default {
 
             switch (action) {
                 case 'info':
-                    this.initPageData(orderFrom)
-                    break
+                    return this.initPageData(orderFrom)
                 case 'submit':
-                    this.handleOrderSubmit(orderFrom)
-                    break
+                    return this.handleOrderSubmit(orderFrom)
             }
         }
     }

@@ -2,14 +2,18 @@
     <view class="store-list">
         <!-- #ifndef APP-PLUS -->
         <map
-            v-if="location.latitude"
+            v-if="mapCenter.latitude"
             style="width: 750rpx; height: 400rpx"
             show-location
-            :latitude="location.latitude"
-            :longitude="location.longitude"
+            :latitude="mapCenter.latitude"
+            :longitude="mapCenter.longitude"
             :markers="markers"
         />
         <!-- #endif -->
+        <view v-if="locationFailed" class="location-tip">
+            <text>未获取到你的位置，已展示全部门店</text>
+            <text class="location-link" @tap="onOpenLocation">开启定位</text>
+        </view>
         <view class="scroll">
             <scroll-view style="height: 100%" :scroll-y="true">
                 <view class="lists">
@@ -53,7 +57,7 @@
                         </view>
                     </view>
                 </view>
-                <loading-footer :status="loadingStatus" slotEmpty>
+                <loading-footer :status="loadingStatus" slotEmpty @refresh="getLists">
                     <view slot="empty" class="data-null column-center">
                         <image src="/static/images/address_null.png" class="img-null"></image>
                         <view class="muted xs">暂无门店～</view>
@@ -75,7 +79,9 @@ export default {
             page: 1,
             lists: [],
             location: {},
-            markers: []
+            mapCenter: {},
+            markers: [],
+            locationFailed: false
         }
     },
     methods: {
@@ -84,67 +90,98 @@ export default {
                 phoneNumber: String(phone)
             })
         },
-        async getLocation() {
-            const [error, res] = await uni.getLocation({
-                // #ifdef MP
-                type: 'gcj02'
-                // #endif
-            })
-
-            if (!res) {
-                // #ifdef MP-WEIXIN
-                this.getAuthorize()
-                return
-                // #endif
-            }
-            if (res) {
-                return {
-                    latitude: res.latitude,
-                    longitude: res.longitude
-                }
-            }
-            if (error) {
-                this.$toast({
-                    title: error.errMsg
+        getLocation() {
+            return new Promise((resolve) => {
+                uni.getLocation({
+                    // #ifdef MP
+                    type: 'gcj02',
+                    // #endif
+                    success: (res) => {
+                        if (res && res.latitude && res.longitude) {
+                            resolve({
+                                latitude: res.latitude,
+                                longitude: res.longitude
+                            })
+                        } else {
+                            resolve(null)
+                        }
+                    },
+                    fail: (error) => {
+                        console.warn('getLocation fail:', error)
+                        resolve(null)
+                    }
                 })
-            }
+            })
         },
         async getAuthorize() {
-            const [error, res] = await uni.showModal({
-                title: '您已拒绝地理位置权限',
-                content: '是否进入权限管理，调整授权？'
-            })
-            if (res.confirm) {
-                // #ifdef MP
-                const [error, res] = await uni.openSetting()
-                if (res) this.getLocation()
-                // #endif
-                // #ifdef APP-PLUS
-                // #ifdef APP-PLUS
-                // android平台
-                if (uni.getSystemInfoSync().platform == 'android') {
-                    var Intent = plus.android.importClass('android.content.Intent')
-                    var Settings = plus.android.importClass('android.provider.Settings')
-                    var intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
-                    var main = plus.android.runtimeMainActivity()
-                    main.startActivity(intent) // 打开系统设置GPS服务页面
-                }
+            try {
+                const setting = await new Promise((resolve) => {
+                    uni.getSetting({
+                        success: (res) => resolve(res),
+                        fail: () => resolve(null)
+                    })
+                })
+                const locationAuth =
+                    setting && setting.authSetting
+                        ? setting.authSetting['scope.userLocation']
+                        : undefined
 
-                // ios平台
-                if (uni.getSystemInfoSync().platform == 'ios') {
-                    var UIApplication = plus.ios.import('UIApplication')
-                    var application2 = UIApplication.sharedApplication()
-                    var NSURL2 = plus.ios.import('NSURL')
-                    var setting2 = NSURL2.URLWithString('App-Prefs:root=Privacy&path=LOCATION')
-                    application2.openURL(setting2)
-                    plus.ios.deleteObject(setting2)
-                    plus.ios.deleteObject(NSURL2)
-                    plus.ios.deleteObject(application2)
+                // 只有用户明确拒绝过定位，才引导去设置页；否则设置页里可能没有“位置信息”选项
+                if (locationAuth === false) {
+                    const [modalError, modalRes] = await uni.showModal({
+                        title: '位置权限已关闭',
+                        content: '是否进入权限管理开启定位？'
+                    })
+                    if (!modalRes || !modalRes.confirm) {
+                        return null
+                    }
+                    // #ifdef MP
+                    const [openError, openRes] = await uni.openSetting()
+                    if (openRes) {
+                        return await this.getLocation()
+                    }
+                    // #endif
+                } else {
+                    this.$toast({
+                        title: '未获取到位置，请检查定位权限'
+                    })
                 }
-                // #endif
-                // #endif
-            } else if (res.cancel) {
-                this.$Router.go(-1)
+            } catch (error) {
+                console.error('打开定位授权设置失败:', error)
+                this.$toast({
+                    title: '未获取到位置'
+                })
+            }
+            return null
+        },
+        setLocation(location) {
+            this.location = location
+            this.mapCenter = location
+            this.locationFailed = false
+        },
+        async initLocation() {
+            const location = await this.getLocation()
+
+            if (location) {
+                this.setLocation(location)
+            } else {
+                this.locationFailed = true
+            }
+        },
+        async onOpenLocation() {
+            let location = await this.getLocation()
+
+            // #ifdef MP-WEIXIN
+            if (!location) {
+                location = await this.getAuthorize()
+            }
+            // #endif
+
+            if (location) {
+                this.setLocation(location)
+                this.page = 1
+                this.loadingStatus = loadingType.LOADING
+                this.getLists()
             }
         },
         getLists() {
@@ -157,8 +194,8 @@ export default {
                     this.markers = this.lists.map((item) => {
                         return {
                             id: item.id,
-                            latitude: item.latitude,
-                            longitude: item.longitude,
+                            latitude: Number(item.latitude),
+                            longitude: Number(item.longitude),
                             iconPath: '../../static/images/icon_marker.png',
                             width: 34,
                             height: 34,
@@ -171,7 +208,21 @@ export default {
                             }
                         }
                     })
+
+                    // 定位失败时用第一家门店作为地图中心，保证地图能正常展示
+                    if (!this.mapCenter.latitude && this.lists.length) {
+                        const first = this.lists[0]
+                        if (first.latitude && first.longitude) {
+                            this.mapCenter = {
+                                latitude: Number(first.latitude),
+                                longitude: Number(first.longitude)
+                            }
+                        }
+                    }
                 }
+            }).catch((error) => {
+                console.error('获取门店列表失败:', error)
+                this.loadingStatus = loadingType.ERROR
             })
         },
         onSelect(info) {
@@ -185,15 +236,13 @@ export default {
         }
     },
     async onLoad() {
-        const res = await this.getLocation()
-
-        if (res) {
-            this.location = res
-            this.getLists()
+        try {
+            await this.initLocation()
+        } catch (error) {
+            console.error('获取定位失败:', error)
         }
-        // else {
-        //     // this.$toast({ title: '获取定位失败' })
-        // }
+        // 定位失败也要加载门店列表，避免页面一直停在“加载中”
+        this.getLists()
     },
     onReachBottom: function () {
         this.getLists()
@@ -211,6 +260,22 @@ page {
     height: 100%;
     display: flex;
     flex-direction: column;
+
+    .location-tip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16rpx 30rpx;
+        background: #fff8e6;
+        color: #8a5a00;
+        font-size: 24rpx;
+
+        .location-link {
+            margin-left: 20rpx;
+            color: #ff6b00;
+            flex: none;
+        }
+    }
 
     .scroll {
         flex: 1;

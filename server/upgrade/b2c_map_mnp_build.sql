@@ -93,6 +93,31 @@ UPDATE `ls_dev_auth` SET `name` = '地图设置', `update_time` = UNIX_TIMESTAMP
 WHERE `uri` = 'MapConfig/config' AND `type` = 1 AND `del` = 0;
 
 /*
+已有环境：补齐天地图密钥管理子菜单（与 install/db/like.sql 保持一致，幂等）
+*/
+SET @map_menu_id = (SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/config' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '密钥列表', '', 'MapConfig/keyList', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE @map_menu_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/keyList' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '添加密钥', '', 'MapConfig/addKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE @map_menu_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/addKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '编辑密钥', '', 'MapConfig/editKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE @map_menu_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/editKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '删除密钥', '', 'MapConfig/delKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE @map_menu_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/delKey' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @map_menu_id, '密钥详情', '', 'MapConfig/detailKey', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE @map_menu_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'MapConfig/detailKey' AND `type` = 2 AND `del` = 0);
+
+/*
 -------------------------------------------------------------
 五、定时任务：每 10 分钟清理僵死构建任务；每日 23:00 重置异常地图 key
 -------------------------------------------------------------

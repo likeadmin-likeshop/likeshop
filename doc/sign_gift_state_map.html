@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>签到用户状态与页面表现对照</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1560px;
+    background: #f5f6f8;
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: #1f2329;
+    padding: 56px 60px 48px;
+  }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
+  .title-wrap { display: flex; align-items: center; gap: 18px; }
+  .mark { width: 8px; height: 52px; border-radius: 6px; background: linear-gradient(180deg, #ff5a4e, #ff2c3c); }
+  h1 { font-size: 40px; letter-spacing: 1px; font-weight: 700; }
+  .sub { margin-top: 10px; font-size: 17px; color: #6b7280; letter-spacing: .3px; }
+  .badge { background: #fff; border: 1px solid #ffe0e0; color: #ff2c3c; font-size: 15px; padding: 9px 16px; border-radius: 999px; font-weight: 600; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 10px 40px rgba(17,24,39,.06); overflow: hidden; border: 1px solid #eceef1; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: #fff7f7; color: #9a1b25; font-size: 16px; font-weight: 700;
+    text-align: left; padding: 20px 22px; border-bottom: 2px solid #ffe3e3; white-space: nowrap;
+  }
+  tbody td { padding: 20px 22px; font-size: 16.5px; line-height: 1.65; vertical-align: top; border-bottom: 1px solid #f0f1f4; color: #303540; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) { background: #fcfcfd; }
+  .state { font-weight: 700; font-size: 17.5px; color: #111827; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .d-gray { background: #b7bcc5; }
+  .d-red { background: #ff2c3c; }
+  .d-orange { background: #ff9f1c; }
+  .d-green { background: #16a34a; }
+  .d-blue { background: #2b7fff; }
+  .cond { color: #6b7280; font-size: 15px; }
+  .days { font-weight: 700; color: #111827; font-size: 18px; }
+  .days small { font-size: 13px; color: #8a909b; font-weight: 500; margin-left: 2px; }
+  .chip { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .c-wait { background: #f2f3f5; color: #6b7280; }
+  .c-done { background: #fff1f0; color: #e11d2e; }
+  .c-off  { background: #f2f3f5; color: #9aa0aa; }
+  .btn { display: inline-block; padding: 8px 18px; border-radius: 999px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .b-main { background: #ff2c3c; color: #fff; box-shadow: 0 4px 12px rgba(255,44,60,.25); }
+  .b-dis  { background: #eef0f3; color: #9aa0aa; }
+  .res { font-size: 15.5px; }
+  .res b { color: #111827; }
+  .grey { color: #6b7280; }
+  .note { margin-top: 26px; display: flex; gap: 14px; background: #fff; border: 1px solid #eceef1; border-radius: 16px; padding: 20px 24px; }
+  .note-title { color: #ff2c3c; font-weight: 700; font-size: 15.5px; white-space: nowrap; padding-top: 1px; }
+  .note-body { color: #5b6270; font-size: 15px; line-height: 1.8; }
+  .note-body em { font-style: normal; color: #111827; font-weight: 600; }
+  .foot { margin-top: 22px; display: flex; justify-content: space-between; color: #9aa0aa; font-size: 13.5px; }
+  .legend { display: flex; gap: 22px; }
+  .legend span { display: flex; align-items: center; gap: 7px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="title-wrap">
+        <div class="mark"></div>
+        <h1>签到用户状态 × 页面表现对照</h1>
+      </div>
+      <div class="sub">连续签到领券（3 / 7 / 15 天档位）· 按 H5 签到页 /api/sign_gift/info 与 sign 接口实际返回值整理</div>
+    </div>
+    <div class="badge">likeshop 3.5.1 · 移动端 H5</div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:150px">用户状态</th>
+          <th style="width:250px">判定条件</th>
+          <th style="width:120px">连续天数显示</th>
+          <th style="width:190px">三档券标签</th>
+          <th style="width:190px">主按钮</th>
+          <th>点击 / 反馈</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="state"><span class="dot d-gray"></span>未登录</div></td>
+          <td class="cond">无有效 token，info / sign 均需登录</td>
+          <td class="grey">—</td>
+          <td class="grey">—</td>
+          <td><span class="btn b-dis">先登录</span></td>
+          <td class="res grey">接口返回登录失效，页面引导去登录，不展示签到数据</td>
+        </tr>
+
+        <tr>
+          <td><div class="state"><span class="dot d-orange"></span>活动关闭</div></td>
+          <td class="cond">后台 <b>sign_gift.status = 0</b></td>
+          <td class="grey">不刷新，沿用上次</td>
+          <td><span class="chip c-wait">待达成</span></td>
+          <td><span class="btn b-dis">活动暂未开放</span></td>
+          <td class="res">按钮置灰不可点，下方提示「活动暂未开放，敬请期待」</td>
+        </tr>
+
+        <tr>
+          <td><div class="state"><span class="dot d-blue"></span>首次进入<br>未签到</div></td>
+          <td class="cond">今日无记录，昨天也无记录</td>
+          <td><span class="days">0<small>天</small></span></td>
+          <td><span class="chip c-wait">待达成</span></td>
+          <td><span class="btn b-main">立即签到</span></td>
+          <td class="res">签到成功 → <b>1 天</b>，提示「签到成功，连续天数已累计」</td>
+        </tr>
+
+        <tr>
+          <td><div class="state"><span class="dot d-red"></span>连签中<br>今日未签</div></td>
+          <td class="cond">昨天有记录，今日无记录</td>
+          <td><span class="days">N<small>天</small></span> <span class="grey" style="font-size:14px">（N ≥ 1）</span></td>
+          <td>已达成的显示 <span class="chip c-done">已达成</span>，其余 <span class="chip c-wait">待达成</span></td>
+          <td><span class="btn b-main">立即签到</span></td>
+          <td class="res">连续天数 <b>N → N+1</b>；若命中 3 / 7 / 15 天立即发券，提示「签到成功，优惠券已放入您的卡包」</td>
+        </tr>
+
+        <tr>
+          <td><div class="state"><span class="dot d-green"></span>今日已签到</div></td>
+          <td class="cond">今日已有签到记录（当日唯一）</td>
+          <td><span class="days">N<small>天</small></span></td>
+          <td>达标档位 <span class="chip c-done">已达成</span></td>
+          <td><span class="btn b-dis">今日已签到</span></td>
+          <td class="res">按钮置灰，提示「明天记得按时来哦」；重复请求被拦「今天已经签到过啦，明天再来吧」</td>
+        </tr>
+
+        <tr>
+          <td><div class="state"><span class="dot d-gray"></span>断签后回归</div></td>
+          <td class="cond">最近签到日期早于昨天（≤ 前天）</td>
+          <td><span class="days">0<small>天</small></span> <span class="grey" style="font-size:14px">重新计算</span></td>
+          <td>按新连续天数重新显示 <span class="chip c-wait">待达成</span></td>
+          <td><span class="btn b-main">立即签到</span></td>
+          <td class="res">本次签到从 <b>1 天</b>重新累计；历史已发的券不追回</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-title">联动规则</div>
+    <div class="note-body">
+      ① 领券中心：设置了「连续签到满 N 天」的券，未满足时显示 <em>连续满 N 天</em> 并拦截领取；② 发券即时到账，券有效期按后台配置（默认 7 天）；③ 同一用户同一天只能签到一次，由 <em>user_sign_gift_log</em> 唯一索引兜底；④ 连签天数展示以「昨天或今天有签到记录」为准，否则归零。
+    </div>
+  </div>
+
+  <div class="foot">
+    <div>数据来源：server/application/api/logic/SignGiftLogic.php · uniapp/bundle/pages/sign_gift/sign_gift.vue</div>
+    <div class="legend">
+      <span><i class="dot d-blue" style="display:inline-block"></i>新用户</span>
+      <span><i class="dot d-red" style="display:inline-block"></i>连签中</span>
+      <span><i class="dot d-green" style="display:inline-block"></i>今日已完成</span>
+      <span><i class="dot d-orange" style="display:inline-block"></i>不可签</span>
+    </div>
+  </div>
+</body>
+</html>

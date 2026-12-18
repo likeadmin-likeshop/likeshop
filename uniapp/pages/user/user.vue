@@ -165,6 +165,15 @@
                     </view>
                     <view class="sm mt10">退款/售后</view>
                 </view>
+                <view
+                    class="item column-center mb20"
+                    @tap="goPage('/bundle/pages/invoice_list/invoice_list')"
+                >
+                    <view class="icon-contain">
+                        <image class="nav-icon" src="/static/images/icon_my_shouhou.png"></image>
+                    </view>
+                    <view class="sm mt10">我的发票</view>
+                </view>
             </view>
         </view>
         <view class="server-nav bg-white" v-if="menuList && menuList.length > 0">

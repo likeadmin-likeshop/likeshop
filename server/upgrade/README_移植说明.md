@@ -1,7 +1,7 @@
 # b2c 功能移植说明（天地图 / 快递轨迹 / 发票管理 / 小程序云编译上传 / 云逛街 / 签到有礼）
 
-本项目（likeshop 3.5.1）已从 php-b2c 3.7.4 移植以下 6 项功能，改动停留在分支
-`feature/port-b2c-invoice-mall-sign`，**尚未提交、尚未执行 SQL、尚未编译前端**。
+本项目（likeshop 3.5.1）已从 php-b2c 3.7.4 移植以下 6 项功能；新装环境使用
+`server/public/install/db/like.sql`，存量环境按下方升级脚本执行。
 
 > 未纳入本次移植：账号注销、汇付支付、虚拟支付、浏览足迹、组合支付、安全基线等其他演进差异。
 
@@ -19,19 +19,25 @@
 ## 二、部署步骤
 
 1. **备份数据库**（必做）。
-2. 按下面顺序执行升级脚本（**顺序不要颠倒**：存量签到脚本按固定菜单 id 判重，补充脚本按 uri 判重，先跑存量脚本可避免出现重复签到菜单）；除 tabbar 脚本为一次性裸 ALTER 外，其余均做了存在性判断、可重复执行：
+2. 按下面顺序执行升级脚本（脚本均已做存在性判断，可重复执行；全新安装由 `like.sql` 直接写入，无需执行）：
 
    ```bash
    mysql -u用户名 -p 数据库名 < server/public/install/db/upgrade_3.5.1_sign_gift.sql
    mysql -u用户名 -p 数据库名 < server/upgrade/tabbar_navigation_link.sql
    mysql -u用户名 -p 数据库名 < server/upgrade/b2c_invoice_cloudmall_sign.sql
    mysql -u用户名 -p 数据库名 < server/upgrade/b2c_map_mnp_build.sql
+   mysql -u用户名 -p 数据库名 < server/upgrade/auth_map.sql
+   mysql -u用户名 -p 数据库名 < server/upgrade/auth_cloudmall.sql
+   mysql -u用户名 -p 数据库名 < server/upgrade/auth_mnp.sql
    ```
 
-   - `install/db/upgrade_3.5.1_sign_gift.sql`：签到有礼 / 券签到条件 / 收藏来源 / 底部导航的存量结构与固定 id 菜单（329–332）、装修入口（150/151）、签到默认配置。
-   - `upgrade/tabbar_navigation_link.sql`：底部导航表补 `link`/`sort` 列、回填既有导航路径与排序，并插入「云逛街」导航项。
-   - `upgrade/b2c_invoice_cloudmall_sign.sql`：发票 / 邮件配置 / 云逛街菜单、预置签到券；含导航 `link`/`sort` 列的幂等兜底判断与默认路径回填。
-   - `upgrade/b2c_map_mnp_build.sql`：建 `ls_map_key`、`ls_upload_mnp_log` 两张表；写入 `map.map_type` 默认配置；注册「一键上传」菜单；登记 `map_key_reset` 每日 23:00 重置异常 key 的定时任务。
+   - `install/db/upgrade_3.5.1_sign_gift.sql`：签到有礼 / 券签到条件 / 收藏来源 / 底部导航的存量结构与菜单（按父子关系与 uri 判重，不再使用固定 id）、装修入口（150/151）、签到默认配置。
+   - `upgrade/tabbar_navigation_link.sql`：底部导航表补 `link`/`sort` 列（列存在时跳过）、回填既有导航路径与排序，并插入「云逛街」导航项。
+   - `upgrade/b2c_invoice_cloudmall_sign.sql`：发票 / 邮件配置 / 云逛街菜单、预置 3 张签到券并补齐空的 `sign_gift.coupon_ids`；签到活动默认关闭（`status=0`）；含导航 `link`/`sort` 列的幂等兜底判断与默认路径回填。
+   - `upgrade/b2c_map_mnp_build.sql`：建 `ls_map_key`、`ls_upload_mnp_log` 两张表；写入 `map.map_type` 默认配置；注册「一键上传」菜单与地图密钥管理权限；登记 `map_key_reset`、`mnpBuild` 定时任务。
+   - `upgrade/auth_map.sql`：补齐地图密钥列表/添加/编辑/删除/详情权限节点。
+   - `upgrade/auth_cloudmall.sql`：补齐云逛街内容编辑/保存/审核权限节点。
+   - `upgrade/auth_mnp.sql`：补齐小程序一键上传相关动作权限节点。
 
 3. 后台右上角 **清除缓存**（配置项有缓存）。
 4. 渠道 → 微信小程序 → **小程序设置**：确认 AppID；进入 **一键上传** 上传微信小程序代码私钥（见第四节遗留前提）。

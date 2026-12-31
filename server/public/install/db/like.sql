@@ -2768,6 +2768,19 @@ CREATE TABLE IF NOT EXISTS `ls_upload_mnp_log` (
 ) ENGINE=InnoDB AUTO_INCREMENT=1 CHARACTER SET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='小程序一键上传日志';
 
 INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
+SELECT 'mail', p.`name`, p.`value`, UNIX_TIMESTAMP() FROM (
+  SELECT 'smtp_open' AS `name`, '0' AS `value` FROM DUAL
+  UNION ALL SELECT 'smtp_host', '' FROM DUAL
+  UNION ALL SELECT 'smtp_port', '465' FROM DUAL
+  UNION ALL SELECT 'smtp_encryption', 'ssl' FROM DUAL
+  UNION ALL SELECT 'smtp_user', '' FROM DUAL
+  UNION ALL SELECT 'smtp_pass', '' FROM DUAL
+  UNION ALL SELECT 'smtp_from', '' FROM DUAL
+  UNION ALL SELECT 'smtp_from_name', '' FROM DUAL
+) AS p
+WHERE NOT EXISTS (SELECT 1 FROM `ls_config` AS c WHERE c.`type` = 'mail' AND c.`name` = p.`name`);
+
+INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
 SELECT 'sign_gift', 'status', '0', UNIX_TIMESTAMP() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'sign_gift' AND `name` = 'status');
 
@@ -2779,9 +2792,39 @@ INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
 SELECT 'sign_gift', 'remarks', '[]', UNIX_TIMESTAMP() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'sign_gift' AND `name` = 'remarks');
 
+INSERT INTO `ls_coupon`
+  (`name`,`send_time_start`,`send_time_end`,`money`,`condition_type`,`condition_money`,
+   `send_total_type`,`send_total`,`use_time_type`,`use_time_start`,`use_time_end`,`use_time`,
+   `get_type`,`get_num_type`,`get_num`,`use_goods_type`,`status`,`create_time`,`update_time`,`del`)
+SELECT '连续签到3天满99减10',0,2147483647,10.00,2,99.00,1,NULL,2,NULL,NULL,7,3,1,NULL,1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `ls_coupon` WHERE `name`='连续签到3天满99减10' AND `del`=0);
+
+INSERT INTO `ls_coupon`
+  (`name`,`send_time_start`,`send_time_end`,`money`,`condition_type`,`condition_money`,
+   `send_total_type`,`send_total`,`use_time_type`,`use_time_start`,`use_time_end`,`use_time`,
+   `get_type`,`get_num_type`,`get_num`,`use_goods_type`,`status`,`create_time`,`update_time`,`del`)
+SELECT '连续签到7天满199减30',0,2147483647,30.00,2,199.00,1,NULL,2,NULL,NULL,7,3,1,NULL,1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `ls_coupon` WHERE `name`='连续签到7天满199减30' AND `del`=0);
+
+INSERT INTO `ls_coupon`
+  (`name`,`send_time_start`,`send_time_end`,`money`,`condition_type`,`condition_money`,
+   `send_total_type`,`send_total`,`use_time_type`,`use_time_start`,`use_time_end`,`use_time`,
+   `get_type`,`get_num_type`,`get_num`,`use_goods_type`,`status`,`create_time`,`update_time`,`del`)
+SELECT '连续签到15天满299减50',0,2147483647,50.00,2,299.00,1,NULL,2,NULL,NULL,7,3,1,NULL,1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `ls_coupon` WHERE `name`='连续签到15天满299减50' AND `del`=0);
+
+SET @sign_coupon_3 = (SELECT `id` FROM `ls_coupon` WHERE `name`='连续签到3天满99减10' AND `del`=0 ORDER BY `id` DESC LIMIT 1);
+
+SET @sign_coupon_7 = (SELECT `id` FROM `ls_coupon` WHERE `name`='连续签到7天满199减30' AND `del`=0 ORDER BY `id` DESC LIMIT 1);
+
+SET @sign_coupon_15 = (SELECT `id` FROM `ls_coupon` WHERE `name`='连续签到15天满299减50' AND `del`=0 ORDER BY `id` DESC LIMIT 1);
+
 INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
-SELECT 'sign_gift', 'coupon_ids', '[]', UNIX_TIMESTAMP() FROM DUAL
+SELECT 'sign_gift', 'coupon_ids', CONCAT('[', @sign_coupon_3, ',', @sign_coupon_7, ',', @sign_coupon_15, ']'), UNIX_TIMESTAMP() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'sign_gift' AND `name` = 'coupon_ids');
+
+UPDATE `ls_config` SET `value` = CONCAT('[', @sign_coupon_3, ',', @sign_coupon_7, ',', @sign_coupon_15, ']'), `update_time` = UNIX_TIMESTAMP()
+WHERE `type` = 'sign_gift' AND `name` = 'coupon_ids' AND (`value` IS NULL OR `value` IN ('', '[]', '[0,0,0]', '[,,]'));
 
 INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
 SELECT 'map', 'map_type', '1', UNIX_TIMESTAMP() FROM DUAL

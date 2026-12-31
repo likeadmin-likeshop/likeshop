@@ -188,7 +188,7 @@ SELECT 'mail', p.`name`, p.`value`, UNIX_TIMESTAMP() FROM (
 WHERE NOT EXISTS (SELECT 1 FROM `ls_config` AS c WHERE c.`type` = 'mail' AND c.`name` = p.`name`);
 
 INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
-SELECT 'sign_gift', 'status', '1', UNIX_TIMESTAMP() FROM DUAL
+SELECT 'sign_gift', 'status', '0', UNIX_TIMESTAMP() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type` = 'sign_gift' AND `name` = 'status');
 
 INSERT INTO `ls_config` (`type`, `name`, `value`, `update_time`)
@@ -338,3 +338,6 @@ SELECT `id` INTO @sign_coupon_15 FROM `ls_coupon` WHERE `name`='连续签到15�
 INSERT INTO `ls_config` (`type`,`name`,`value`,`update_time`)
 SELECT 'sign_gift','coupon_ids',CONCAT('[',@sign_coupon_3,',',@sign_coupon_7,',',@sign_coupon_15,']'),UNIX_TIMESTAMP() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `ls_config` WHERE `type`='sign_gift' AND `name`='coupon_ids');
+
+UPDATE `ls_config` SET `value` = CONCAT('[',@sign_coupon_3,',',@sign_coupon_7,',',@sign_coupon_15,']'), `update_time` = UNIX_TIMESTAMP()
+WHERE `type`='sign_gift' AND `name`='coupon_ids' AND (`value` IS NULL OR `value` IN ('', '[]', '[0,0,0]', '[,,]'));

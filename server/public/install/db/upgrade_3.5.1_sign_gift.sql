@@ -106,21 +106,27 @@ DEALLOCATE PREPARE stmt;
 5. 后台菜单：营销 -> 签到有礼 / 签到设置
 ----------------------------
 */
-INSERT INTO `ls_dev_auth` (`id`, `type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
-SELECT 329, 1, 0, 39, '签到有礼', '', '', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `id` = 329);
+SET @market_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '营销' AND `pid` = 0 AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 39);
 
-INSERT INTO `ls_dev_auth` (`id`, `type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
-SELECT 330, 1, 0, 329, '签到设置', '', 'signGift/index', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `id` = 330);
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @market_parent_id, '签到有礼', '', '', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `name` = '签到有礼' AND `pid` = @market_parent_id AND `del` = 0);
 
-INSERT INTO `ls_dev_auth` (`id`, `type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
-SELECT 331, 2, 0, 330, '查看签到设置', '', 'signGift/index', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `id` = 331);
+SET @sign_parent_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `name` = '签到有礼' AND `pid` = @market_parent_id AND `del` = 0 ORDER BY `id` LIMIT 1), 0);
 
-INSERT INTO `ls_dev_auth` (`id`, `type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
-SELECT 332, 2, 0, 330, '保存签到设置', '', 'signGift/save', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `id` = 332);
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 1, 0, @sign_parent_id, '签到设置', '', 'signGift/index', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'signGift/index' AND `type` = 1 AND `del` = 0);
+
+SET @sign_menu_id = COALESCE((SELECT `id` FROM `ls_dev_auth` WHERE `uri` = 'signGift/index' AND `type` = 1 AND `del` = 0 ORDER BY `id` LIMIT 1), 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @sign_menu_id, '查看签到设置', '', 'signGift/index', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'signGift/index' AND `type` = 2 AND `del` = 0);
+
+INSERT INTO `ls_dev_auth` (`type`, `system`, `pid`, `name`, `icon`, `uri`, `sort`, `disable`, `create_time`, `update_time`, `del`, `partner_id`)
+SELECT 2, 0, @sign_menu_id, '保存签到设置', '', 'signGift/save', 50, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `ls_dev_auth` WHERE `uri` = 'signGift/save' AND `type` = 2 AND `del` = 0);
 
 
 /*
